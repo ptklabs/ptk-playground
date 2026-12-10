@@ -25,6 +25,8 @@
       text-decoration: underline;
     }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -33,9 +35,9 @@
 
   <div class="card">
     <label for="sw-url">ServiceWorker script URL</label>
-    <input id="sw-url" type="text" placeholder="/sw-leak.js">
+    <input id="sw-url" type="text" placeholder="./js/service-worker-demo.js">
     <label for="worker-url">Web Worker script URL</label>
-    <input id="worker-url" type="text" placeholder="/worker-leak.js">
+    <input id="worker-url" type="text" placeholder="./js/worker-demo.js">
     <button id="prime">Prime taint sources</button>
     <p class="note">Supply URLs via ?sw=... and ?worker=..., the hash, or the fields above then prime.</p>
   </div>
@@ -43,7 +45,7 @@
   <div class="card">
     <button id="btn-sw">navigator.serviceWorker.register()</button>
     <button id="btn-worker">new Worker()</button>
-    <p class="note">Service worker registration requires HTTPS/localhost. Both calls may fail if scripts do not exist; the IAST hook still observes them.</p>
+    <p class="note">Service worker registration requires HTTPS/localhost. The prepared scripts are bundled locally. Service worker registration is removed after confirmation; the worker closes after returning its message.</p><p id="worker-status" role="status">Ready</p>
   </div>
 
   <script>
@@ -66,8 +68,8 @@
 
     const swField = document.getElementById('sw-url');
     const workerField = document.getElementById('worker-url');
-    swField.value = getParam('sw') || getHash() || '/sw-leak.js';
-    workerField.value = getParam('worker') || '/worker-leak.js';
+    swField.value = getParam('sw') || getHash() || './js/service-worker-demo.js';
+    workerField.value = getParam('worker') || './js/worker-demo.js';
 
     document.getElementById('prime').onclick = () => {
       primeSources(swField.value + ' ' + workerField.value);
@@ -80,7 +82,9 @@
         return;
       }
       try {
-        await navigator.serviceWorker.register(swField.value);
+        const registration = await navigator.serviceWorker.register(swField.value);
+        await registration.unregister();
+        document.getElementById('worker-status').textContent = 'Service worker registered successfully; registration then removed.';
       } catch (err) {
         console.warn('ServiceWorker registration failed (expected in some setups):', err);
       }
@@ -89,7 +93,8 @@
     document.getElementById('btn-worker').onclick = () => {
       try {
         const worker = new Worker(workerField.value);
-        worker.terminate();
+        worker.onmessage = event => { document.getElementById('worker-status').textContent = String(event.data); worker.terminate(); };
+        worker.onerror = event => { document.getElementById('worker-status').textContent = 'Worker failed: ' + event.message; worker.terminate(); };
       } catch (err) {
         console.warn('Worker construction failed:', err);
       }

@@ -14,6 +14,8 @@
     .note { color: #94a3b8; font-size: 0.9rem; }
     .back-link { display:inline-block; margin-bottom:12px; color:#93c5fd; text-decoration:none; font-weight:600; }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -22,39 +24,32 @@
 
   <div class="card">
     <label for="payload">Payload</label>
-    <textarea id="payload"><img src=x onerror='console.log(1)'></textarea>
+    <textarea id="payload"><img src=data:, onerror='console.log(1)'></textarea>
     <button id="btn-dompurify">DOMPurify.sanitize with dangerous config</button>
     <button id="btn-create-html">trustedTypes.createPolicy(...).createHTML()</button>
     <button id="btn-create-script">trustedTypes.createPolicy(...).createScript()</button>
     <button id="btn-create-script-url">trustedTypes.createPolicy(...).createScriptURL()</button>
+    <p id="policy-status" role="status"></p><div id="sanitizer-output"></div>
   </div>
 
+  <script src="../assets/vendor/dompurify/dompurify-3.4.17.min.js"></script>
   <script>
-    window.DOMPurify = window.DOMPurify || {
-      sanitize(value) {
-        return String(value);
-      }
-    };
-
-    window.trustedTypes = window.trustedTypes || {
-      createPolicy(name, rules) {
-        return Object.assign({}, rules);
-      }
-    };
-
     function payload() {
       return document.getElementById('payload').value;
     }
 
     document.getElementById('btn-dompurify').onclick = () => {
-      window.DOMPurify.sanitize(payload(), {
+      const clean = window.DOMPurify.sanitize(payload(), {
         ADD_TAGS: ['script'],
         ADD_ATTR: ['onerror'],
         ALLOW_UNKNOWN_PROTOCOLS: true
       });
+      document.getElementById("sanitizer-output").innerHTML = clean;
+      document.getElementById("policy-status").textContent = "Real DOMPurify " + DOMPurify.version + " ran with the displayed permissive configuration.";
     };
 
     document.getElementById('btn-create-html').onclick = () => {
+      if (typeof window.trustedTypes?.createPolicy !== 'function') { document.getElementById('policy-status').textContent = 'Static inspection only: Trusted Types is unavailable in this browser.'; return; }
       const policy = trustedTypes.createPolicy('ptk-html', {
         createHTML(value) { return String(value); }
       });
@@ -62,6 +57,7 @@
     };
 
     document.getElementById('btn-create-script').onclick = () => {
+      if (typeof window.trustedTypes?.createPolicy !== 'function') { document.getElementById('policy-status').textContent = 'Static inspection only: Trusted Types is unavailable in this browser.'; return; }
       const policy = trustedTypes.createPolicy('ptk-script', {
         createScript(value) { return String(value); }
       });
@@ -69,6 +65,7 @@
     };
 
     document.getElementById('btn-create-script-url').onclick = () => {
+      if (typeof window.trustedTypes?.createPolicy !== 'function') { document.getElementById('policy-status').textContent = 'Static inspection only: Trusted Types is unavailable in this browser.'; return; }
       const policy = trustedTypes.createPolicy('ptk-script-url', {
         createScriptURL(value) { return String(value); }
       });

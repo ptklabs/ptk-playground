@@ -8,6 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <link rel="stylesheet" href="../../assets/css/playground.css">
   <script type="module" src="../../assets/js/playground.js"></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/playground.svg">
 </head>
 <body data-page="mission" data-mission-id="saved-workspace">
   <a class="skip-link" href="#main">Skip to mission</a>
@@ -26,6 +28,12 @@
 
     <section class="section mission-objectives-section" aria-labelledby="objectives-title"><div class="section-heading"><div><p class="eyebrow">Discover · Prove · Fix</p><h2 id="objectives-title">Mission objectives</h2></div></div><div class="objective-grid" data-mission-objectives aria-live="polite"><p class="empty-state">Loading objectives…</p></div></section>
     <section class="section scanner-panel" data-scanner-panel hidden aria-labelledby="scanner-title"><div class="section-heading"><div><p class="eyebrow">Scanner mode</p><h2 id="scanner-title">Direct two-step browser journeys</h2><p>Open each setup route, save the prepared announcement and follow the same-origin navigation to its child dashboard.</p></div></div><div class="scanner-target-grid" data-scanner-targets></div><div class="hero__actions"><a class="button button--secondary" href="../../scanner/">Open scanner quick start</a><a class="button button--secondary" href="../../catalog/scanner-targets.json">Open target metadata</a></div></section>
+    <section class="section" aria-labelledby="browser-sast-guide-title">
+      <div class="section-heading"><div><p class="eyebrow">Browser JavaScript SAST</p><h2 id="browser-sast-guide-title">Inspect the dashboard code after navigation</h2></div></div>
+      <p>Use the same local origin throughout. Start Full PTK SAST and reload the setup page. First save ordinary text using <em>Save and open dashboard</em>; both variants should restore that text.</p>
+      <p>Then enter the same prepared announcement separately into review and repaired. Inspect the new dashboard document's external <code>dashboard.js</code>: review interprets markup, while repaired renders text. Look for completed source collection and a native source-to-sink finding, rather than relying on a Running indicator. Two clean Full 10.0.0 SAST review/control pairs on Firefox Developer Edition 160.0 found the storage-to-HTML path only on review, with settled collection and Details identifying dashboard.js lines 4 and 6. The tested artifact SHA-256 is <code class="evidence-hash">92699169061a341f497b1428bb6903d8ee71a62c7fb2ac3c94d89e72aef78ebd</code>. These are build-specific technical results; final workshop sign-off is pending. This fixture's markup contrast is not proof of script execution.</p>
+      <p><strong>Reset the fixture:</strong> use <em>Clear and return</em> on each dashboard or <em>Reset saved state</em> on its setup page. Review and repaired use different storage keys. <em>Reset mission</em> clears campaign progress only.</p>
+    </section>
     <p class="mission-announcement visually-hidden" aria-live="polite" data-mission-announcement></p>
   </main>
 

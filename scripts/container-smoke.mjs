@@ -79,6 +79,140 @@ assert.ok(
   "SPA Deep Dive must be present in the container catalogue"
 );
 
+// Public fixture/API smoke only. No browser or PTK engine is driven here.
+const workshopChallengeIds = ["saved-workspace", "support-widget", "stored-xss", "on-demand-analytics"];
+const workshopPlaylists = playlists.playlists.filter((playlist) => playlist.id === "browser-security-workshop");
+assert.equal(workshopPlaylists.length, 1, "Workshop must have one canonical playlist");
+assert.deepEqual(workshopPlaylists[0].challengeIds, workshopChallengeIds, "Workshop must retain its exact four cases and order");
+const [workshopPage, challengesResponse] = await Promise.all([
+  request(`${httpOrigin}/play/?playlist=browser-security-workshop`),
+  request(`${httpOrigin}/catalog/challenges.json`)
+]);
+assert.equal(workshopPage.status, 200, "Workshop Play entry must be available");
+assert.equal(challengesResponse.status, 200, "canonical challenge feed must be available");
+const challenges = JSON.parse(challengesResponse.body);
+assert.equal(challenges.schema, "owasp-ptk-playground-challenges/v1");
+const workshopSourceUrls = new Set([
+  `${httpOrigin}/assets/vendor/jquery/jquery-3.4.1.min.js`,
+  `${httpOrigin}/assets/vendor/jquery/jquery-3.7.1.min.js`
+]);
+for (const id of workshopChallengeIds) {
+  const entries = challenges.challenges.filter((challenge) => challenge.id === id);
+  assert.equal(entries.length, 1, `${id} must have one canonical challenge`);
+  const challenge = entries[0];
+  const pages = [challenge.guidance.route];
+  assert.equal(challenge.guidance.route, `./campaigns/${id}/`, `${id} guide route changed`);
+  for (const [key, variant] of [["review", "vulnerable"], ["repaired", "fixed"]]) {
+    assert.equal(challenge.targets[key]?.route, `./targets/${id}/${variant}/`, `${id}.${key} physical route changed`);
+    pages.push(challenge.targets[key].route);
+    if (id === "saved-workspace") {
+      assert.equal(challenge.targets[key].journey?.childRoute, `/targets/${id}/${variant}/dashboard.html`, "Saved Workspace dashboard route changed");
+      pages.push(challenge.targets[key].journey.childRoute);
+    }
+  }
+  for (const route of pages) {
+    const url = new URL(route, `${httpOrigin}/`);
+    assert.equal(url.origin, new URL(httpOrigin).origin, "Workshop pages must stay on the runtime origin");
+    const page = await request(url);
+    assert.equal(page.status, 200, `${route} must be available`);
+    assert.match(String(page.headers["content-type"]), /^text\/html\b/i, `${route} must return HTML`);
+    assert.ok(page.body.length > 0, `${route} must not be empty`);
+    for (const match of page.body.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)) {
+      const source = new URL(match[1], url);
+      assert.equal(source.origin, new URL(httpOrigin).origin, "Workshop source assets must remain local");
+      assert.equal(source.username, "", "Workshop assets must not contain URL credentials");
+      assert.equal(source.password, "", "Workshop assets must not contain URL credentials");
+      workshopSourceUrls.add(source.href);
+    }
+  }
+}
+for (const url of workshopSourceUrls) {
+  const source = await request(url);
+  assert.equal(source.status, 200, `${url} must be bundled and available`);
+  assert.match(String(source.headers["content-type"]), /^(?:application|text)\/javascript\b/i, `${url} must return JavaScript`);
+  assert.ok(source.body.length > 0, `${url} must not be empty`);
+}
+
+async function labRequest(route, { method = "GET", cookie, value } = {}) {
+  const body = value === undefined ? undefined : JSON.stringify(value);
+  return request(`${httpOrigin}${route}`, {
+    method,
+    headers: {
+      ...(body === undefined ? {} : { "content-type": "application/json", "content-length": Buffer.byteLength(body) }),
+      ...(cookie ? { cookie } : {})
+    },
+    body
+  });
+}
+
+// Use synthetic API sessions on the isolated smoke instance. This establishes
+// persistence/authorization/reset contracts, not XSS execution or a native alert.
+for (const route of ["/api/labs/me", "/api/labs/stored-xss/messages"]) {
+  const response = await labRequest(route);
+  assert.equal(response.status, 401, `${route} must require a synthetic session`);
+  assert.equal(JSON.parse(response.body).code, "SESSION_REQUIRED");
+}
+const unauthenticatedReset = await labRequest("/api/labs/reset", { method: "POST" });
+assert.equal(unauthenticatedReset.status, 401, "unauthenticated reset must be rejected");
+assert.equal(JSON.parse(unauthenticatedReset.body).code, "SESSION_REQUIRED");
+const sessions = {};
+for (const identity of ["alice", "bob"]) {
+  const response = await labRequest("/api/labs/session", { method: "POST", value: { identity } });
+  assert.equal(response.status, 200, `${identity} synthetic session must start`);
+  assert.equal(JSON.parse(response.body).identity, identity);
+  const setCookie = String(response.headers["set-cookie"]?.[0] || "");
+  assert.ok(/^ptk_lab_session=[^;]+/.test(setCookie), "synthetic session cookie must be set");
+  assert.ok(/; Path=\/api\/labs\//.test(setCookie), "synthetic session cookie path must remain scoped");
+  assert.ok(/; HttpOnly(?:;|$)/.test(setCookie), "synthetic session cookie must remain HttpOnly");
+  assert.ok(/; SameSite=Strict(?:;|$)/.test(setCookie), "synthetic session cookie must remain SameSite Strict");
+  sessions[identity] = setCookie.split(";", 1)[0];
+}
+assert.ok(sessions.alice !== sessions.bob, "Alice and Bob must have distinct sessions");
+let storedSmokeFailure = null;
+try {
+  for (const identity of ["alice", "bob"]) {
+    const response = await labRequest("/api/labs/me", { cookie: sessions[identity] });
+    assert.equal(response.status, 200);
+    assert.equal(JSON.parse(response.body).identity, identity, "synthetic identities must remain isolated");
+  }
+  for (let round = 1; round <= 2; round += 1) {
+    const reset = await labRequest("/api/labs/reset", { method: "POST", cookie: sessions.alice });
+    assert.equal(reset.status, 200);
+    assert.equal(JSON.parse(reset.body).code, "LAB_RESET");
+    const clean = await labRequest("/api/labs/stored-xss/messages", { cookie: sessions.bob });
+    assert.equal(clean.status, 200);
+    assert.deepEqual(JSON.parse(clean.body), { ok: true, code: "MESSAGE_LOADED", viewer: "bob", message: "" });
+    const message = "<strong>Workshop synthetic storage smoke</strong>";
+    const saved = await labRequest("/api/labs/stored-xss/messages", { method: "POST", cookie: sessions.alice, value: { message } });
+    assert.equal(saved.status, 200);
+    assert.equal(JSON.parse(saved.body).code, "MESSAGE_SAVED");
+    const viewed = await labRequest("/api/labs/stored-xss/messages", { cookie: sessions.bob });
+    assert.equal(viewed.status, 200);
+    assert.deepEqual(JSON.parse(viewed.body), { ok: true, code: "MESSAGE_LOADED", viewer: "bob", message });
+    const denied = await labRequest("/api/labs/stored-xss/messages", { method: "POST", cookie: sessions.bob, value: { message: "Bob must not overwrite Alice" } });
+    assert.equal(denied.status, 403, "Bob must not write Alice's stored message");
+    assert.equal(JSON.parse(denied.body).code, "AUTHOR_REQUIRED");
+    const unchanged = await labRequest("/api/labs/stored-xss/messages", { cookie: sessions.bob });
+    assert.equal(unchanged.status, 200);
+    assert.equal(JSON.parse(unchanged.body).message, message, "denied write must preserve stored content");
+  }
+} catch (error) {
+  storedSmokeFailure = error;
+  throw error;
+} finally {
+  try {
+    const reset = await labRequest("/api/labs/reset", { method: "POST", cookie: sessions.alice });
+    assert.equal(reset.status, 200, "synthetic smoke cleanup reset must succeed");
+    assert.equal(JSON.parse(reset.body).code, "LAB_RESET");
+    const clean = await labRequest("/api/labs/stored-xss/messages", { cookie: sessions.bob });
+    assert.equal(clean.status, 200);
+    assert.equal(JSON.parse(clean.body).message, "", "cleanup must restore the empty seed");
+  } catch (cleanupError) {
+    if (!storedSmokeFailure) throw cleanupError;
+    console.error(`Stored-message smoke cleanup failed: ${cleanupError.message}`);
+  }
+}
+
 const [reviewPage, repairedPage] = await Promise.all([
   request(`${httpsOrigin}/targets/session-bound-order-search/vulnerable/`),
   request(`${httpsOrigin}/targets/session-bound-order-search/fixed/`)
@@ -124,9 +258,12 @@ assert.equal(jwtReview.status, 200, "JWT review route must retain its bounded ac
 assert.equal(JSON.parse(jwtReview.body).code, "JWT_ACCEPTED");
 assert.equal(jwtControl.status, 401, "JWT control route must reject the same token");
 
-console.log("OWASP PTK Playground container smoke: PASS");
+console.log("OWASP PTK Playground container smoke: PASS (fixture/runtime API smoke only)");
 console.log(`  HTTP runtime: ${httpOrigin}/`);
 console.log(`  HTTPS runtime: ${httpsOrigin}/`);
+console.log("  Workshop canonical playlist, paired pages and local source assets: PASS");
+console.log("  Stored-message Alice/Bob API authorization, persistence and repeat/reset: PASS");
+console.log("  Browser execution, PTK-native findings and workshop delivery readiness: NOT CHECKED");
 console.log("  SPA Deep Dive catalogue: PASS");
 console.log("  Session-bound DAST review/control oracle: PASS");
 console.log("  JWT Authorization review/control oracle: PASS");

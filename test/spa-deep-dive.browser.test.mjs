@@ -83,7 +83,7 @@ function waitForRuntime(child) {
 test('SPA deep dive proves History API, lazy-route and child-tab behavior on a static project host', async () => {
   const server = createStaticServer()
   await listen(server)
-  const browser = await chromium.launch({ headless: true })
+  const browser = await chromium.launch({ headless: true, chromiumSandbox: true })
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
     const page = await context.newPage()
@@ -165,7 +165,7 @@ test('SPA deep dive proves History API, lazy-route and child-tab behavior on a s
 test('SPA deep dive local runtime enforces session APIs and exposes an explicit different-origin control', async () => {
   const runtime = startRuntime()
   await waitForRuntime(runtime)
-  const browser = await chromium.launch({ headless: true })
+  const browser = await chromium.launch({ headless: true, chromiumSandbox: true })
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
     const page = await context.newPage()

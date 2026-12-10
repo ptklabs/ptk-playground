@@ -1,0 +1,270 @@
+{
+  "schema": "owasp-ptk-playground-lab-guides/v1",
+  "version": 1,
+  "groups": [
+    {
+      "id": "jwt-signatures",
+      "trackId": "jwt",
+      "title": "Signature policy"
+    },
+    {
+      "id": "jwt-keys",
+      "trackId": "jwt",
+      "title": "Key trust"
+    },
+    {
+      "id": "xss-reflection",
+      "trackId": "xss",
+      "title": "Reflected input"
+    },
+    {
+      "id": "xss-persistence",
+      "trackId": "xss",
+      "title": "Stored content"
+    },
+    {
+      "id": "xss-browser-sinks",
+      "trackId": "xss",
+      "title": "Browser sources and sinks"
+    },
+    {
+      "id": "sql-query-context",
+      "trackId": "sql",
+      "title": "Query context"
+    },
+    {
+      "id": "sql-authentication",
+      "trackId": "sql",
+      "title": "Authentication"
+    },
+    {
+      "id": "access-ownership",
+      "trackId": "access-control",
+      "title": "Object ownership"
+    },
+    {
+      "id": "browser-messages",
+      "trackId": "browser-context",
+      "title": "Messages and dependencies"
+    },
+    {
+      "id": "browser-state",
+      "trackId": "browser-context",
+      "title": "State and navigation"
+    }
+  ],
+  "guides": [
+    {
+      "challengeId": "jwt-none",
+      "groupIds": {
+        "jwt": "jwt-signatures"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/real-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "jwt-alg-confusion",
+      "groupIds": {
+        "jwt": "jwt-keys"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/real-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "jwt-null-signature",
+      "groupIds": {
+        "jwt": "jwt-signatures"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/real-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "jwt-jwk-injection",
+      "groupIds": {
+        "jwt": "jwt-keys"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/real-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "jwt-nested-weak-secret",
+      "groupIds": {
+        "jwt": "jwt-signatures"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/workshop-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "xss-reflected",
+      "groupIds": {
+        "xss": "xss-reflection"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/real-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "xss-attribute",
+      "groupIds": {
+        "xss": "xss-reflection"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/real-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "stored-xss",
+      "groupIds": {
+        "xss": "xss-persistence"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/workshop-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "xss-dom",
+      "groupIds": {
+        "xss": "xss-browser-sinks"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/real-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "xss-query-code",
+      "groupIds": {
+        "xss": "xss-browser-sinks"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/real-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "sql-single-quote",
+      "groupIds": {
+        "sql": "sql-query-context"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/real-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "sql-double-quote",
+      "groupIds": {
+        "sql": "sql-query-context"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/real-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "sql-auth-bypass",
+      "groupIds": {
+        "sql": "sql-authentication"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/real-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "idor-read",
+      "groupIds": {
+        "access-control": "access-ownership"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/workshop-labs.browser.test.mjs",
+      "prerequisite": "Start separate Alice and Bob sessions in the local Node runtime.",
+      "baseline": "Each owner can read their own order.",
+      "reset": "Use the lab reset action or POST /api/labs/reset in an active lab session."
+    },
+    {
+      "challengeId": "idor-write",
+      "groupIds": {
+        "access-control": "access-ownership"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/workshop-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "graphql-order",
+      "groupIds": {
+        "access-control": "access-ownership"
+      },
+      "fixtureKind": "verified-exploit",
+      "fixtureTest": "test/workshop-labs.browser.test.mjs"
+    },
+    {
+      "challengeId": "support-widget",
+      "groupIds": {
+        "browser-context": "browser-messages"
+      },
+      "fixtureKind": "verified-observation",
+      "fixtureTest": "test/scanner-directory.browser.test.mjs",
+      "prerequisite": "Use the local runtime at http://localhost:3080. Start Full PTK SAST, then reload the target before inspecting its external script. Start IAST before sending the support reply.",
+      "baseline": "Send the prepared reply on each variant. Both show the same words; review creates a strong element, while repaired displays the markup as literal text.",
+      "reset": "Reload each target to restore its conversation. Begin a fresh PTK scan for an independent comparison."
+    },
+    {
+      "challengeId": "session-bound-order-search",
+      "groupIds": {
+        "browser-context": "browser-state"
+      },
+      "fixtureKind": "verified-observation",
+      "fixtureTest": "test/session-bound-order-search.browser.test.mjs"
+    },
+    {
+      "challengeId": "transient-route-notice",
+      "groupIds": {
+        "browser-context": "browser-state"
+      },
+      "fixtureKind": "verified-observation",
+      "fixtureTest": "test/transient-route-notice.browser.test.mjs",
+      "prerequisite": "Open the target in a browser and trigger its fragment-route action.",
+      "baseline": "The notice is initially absent and expires shortly after it appears.",
+      "reset": "Reload the target and trigger the route action again."
+    },
+    {
+      "challengeId": "on-demand-analytics",
+      "groupIds": {
+        "browser-context": "browser-messages"
+      },
+      "fixtureKind": "verified-observation",
+      "fixtureTest": "test/on-demand-analytics.browser.test.mjs",
+      "prerequisite": "Start Full PTK SCA, then reload the target. Check that the analytics dependency is absent before opening the analytics workspace.",
+      "baseline": "The same action produces Three completed orders · £148.50 total on both variants; compare the actual loaded dependency version.",
+      "reset": "Reload the target to return to its unloaded state. Begin a fresh PTK scan before repeating the action."
+    },
+    {
+      "challengeId": "saved-workspace",
+      "groupIds": {
+        "browser-context": "browser-state"
+      },
+      "fixtureKind": "verified-observation",
+      "fixtureTest": "test/saved-workspace.browser.test.mjs"
+    },
+    {
+      "challengeId": "live-profile-preview",
+      "groupIds": {
+        "browser-context": "browser-state"
+      },
+      "fixtureKind": "verified-observation",
+      "fixtureTest": "test/live-profile-preview.browser.test.mjs"
+    },
+    {
+      "challengeId": "history-order-router",
+      "groupIds": {
+        "browser-context": "browser-state"
+      },
+      "fixtureKind": "verified-observation",
+      "fixtureTest": "test/spa-deep-dive.browser.test.mjs"
+    },
+    {
+      "challengeId": "lazy-route-module",
+      "groupIds": {
+        "browser-context": "browser-messages"
+      },
+      "fixtureKind": "verified-observation",
+      "fixtureTest": "test/spa-deep-dive.browser.test.mjs"
+    },
+    {
+      "challengeId": "same-origin-child-tab",
+      "groupIds": {
+        "browser-context": "browser-messages"
+      },
+      "fixtureKind": "verified-observation",
+      "fixtureTest": "test/spa-deep-dive.browser.test.mjs"
+    }
+  ]
+}

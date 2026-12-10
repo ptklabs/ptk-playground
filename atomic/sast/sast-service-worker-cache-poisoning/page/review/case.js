@@ -3,14 +3,14 @@ const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 const trigger = document.querySelector('#run-case')
 
-input.value = "#ptk-atomic-evidence"
+input.value = "./service-worker.js"
 
-trigger.addEventListener('click', () => {
+trigger.addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    navigator.serviceWorker.register(input.value);
-    evidence.textContent = 'Registration attempted';
+    await navigator.serviceWorker.register(input.value);
+    evidence.textContent = 'Service worker registered';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

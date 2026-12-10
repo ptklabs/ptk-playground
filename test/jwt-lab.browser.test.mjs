@@ -81,7 +81,7 @@ test('JWT lab proves storage discovery and paired request-carrier behavior', asy
   let browser = null
   try {
     await waitForRuntime(runtime, httpPort)
-    browser = await chromium.launch({ headless: true })
+    browser = await chromium.launch({ headless: true, chromiumSandbox: true })
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
     const page = await context.newPage()
     const pageErrors = []

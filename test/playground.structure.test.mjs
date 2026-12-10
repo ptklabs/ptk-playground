@@ -6,6 +6,9 @@ import path from 'node:path'
 import test from 'node:test'
 import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
+import { classifyHosting } from '../scripts/hosting-requirements.mjs'
+import { validateLabTracks } from '../scripts/check-lab-tracks.mjs'
+import { validateLabGuides } from '../scripts/check-lab-guides.mjs'
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -31,6 +34,8 @@ const demo = readJson('catalog/demo.json')
 const sourceLedger = readJson('catalog/source-ledger.json')
 const legacyRoutes = readJson('catalog/legacy-routes.json')
 const canonicalChallenges = readJson('catalog/challenges.json')
+const labTracks = readJson('catalog/lab-tracks.json')
+const labGuides = readJson('catalog/lab-guides.json')
 const canonicalFamilies = readJson('catalog/families.json')
 const canonicalPlaylists = readJson('catalog/playlists.json')
 const atomicSast = readJson('catalog/sast-atomic.json')
@@ -58,6 +63,84 @@ function assertAtomicWorkbench(markup, engine, variant) {
   assert.match(markup, variant === 'review' ? /Open repaired control/ : /Open review target/)
 }
 
+test('Home presents Labs, Play and Explore as equal entry points without a special JWT primary link', () => {
+  const home = read('index.html')
+  const navigation = home.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || ''
+  assert.deepEqual([...navigation.matchAll(/href="\.\/(labs|play|explore)\/"/g)].map((match) => match[1]), ['labs', 'play', 'explore'])
+  assert.doesNotMatch(navigation, /JWT Labs/)
+  const entryCards = home.match(/<div class="mode-grid">([\s\S]*?)<\/div>/)?.[1] || ''
+  assert.deepEqual([...entryCards.matchAll(/href="\.\/(labs|play|explore)\/"/g)].map((match) => match[1]), ['labs', 'play', 'explore'])
+})
+
+test('Labs, Play and Explore retain primary navigation and semantic breadcrumbs', () => {
+  for (const page of [
+    'labs/index.html',
+    'labs/jwt/index.html',
+    'labs/xss/index.html',
+    'labs/sql/index.html',
+    'labs/access-control/index.html',
+    'labs/browser-context/index.html',
+    'play/index.html',
+    'explore/index.html'
+  ]) {
+    const markup = read(page)
+    const navigation = markup.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || ''
+    const links = [...navigation.matchAll(/<a href="([^"]+)"[^>]*>(Labs|Play|Explore)<\/a>/g)]
+    assert.deepEqual(links.map((match) => match[2]), ['Labs', 'Play', 'Explore'], page)
+    const base = new URL(`https://example.test/ptk-playground/${page.replace(/index\.html$/, '')}`)
+    assert.deepEqual(
+      links.map((match) => new URL(match[1], base).pathname),
+      ['/ptk-playground/labs/', '/ptk-playground/play/', '/ptk-playground/explore/'],
+      `${page}: project-subpath navigation`
+    )
+    assert.match(markup, /<nav class="breadcrumbs" aria-label="Breadcrumb">/, `${page}: breadcrumb`)
+    assert.match(markup, /class="skip-link" href="#main"/, `${page}: keyboard skip link`)
+    assert.match(markup, /<main id="main"/, `${page}: skip target`)
+  }
+})
+
+test('lab tracks are an exact, ordered overlay on canonical challenge IDs', () => {
+  assert.deepEqual(validateLabTracks(labTracks, canonicalChallenges), { tracks: 5, memberships: 25 })
+  assert.match(read('labs/index.html'), /data-lab-track-index/)
+  for (const track of labTracks.tracks) {
+    assert.match(read(`labs/${track.id}/index.html`), new RegExp(`data-lab-track-cases="${track.id}"`))
+  }
+  const duplicate = structuredClone(labTracks)
+  duplicate.tracks[0].challengeIds.push(duplicate.tracks[0].challengeIds[0])
+  assert.throws(() => validateLabTracks(duplicate, canonicalChallenges), /duplicate case/)
+  const stale = structuredClone(labTracks)
+  stale.tracks[0].challengeIds[0] = 'missing-canonical-case'
+  assert.throws(() => validateLabTracks(stale, canonicalChallenges), /unknown canonical challenge/)
+  const copiedTarget = structuredClone(labTracks)
+  copiedTarget.tracks[0].reviewRoute = './targets/example/'
+  assert.throws(() => validateLabTracks(copiedTarget, canonicalChallenges), /overlay fields only/)
+  const missingGuide = structuredClone(canonicalChallenges)
+  missingGuide.challenges.find((challenge) => challenge.id === 'jwt-none').guidance.route = './campaigns/not-a-guide/'
+  assert.throws(() => validateLabTracks(labTracks, missingGuide), /guide page exists/)
+})
+
+test('lab guides partition the approved tracks and never infer native PTK qualification', () => {
+  assert.deepEqual(validateLabGuides(labGuides, labTracks, canonicalChallenges), { groups: 10, guides: 25, unverified: 0 })
+  const supportWidget = labGuides.guides.find((guide) => guide.challengeId === 'support-widget')
+  assert.equal(supportWidget.fixtureKind, 'verified-observation', 'cross-origin HTML insertion and repaired rejection are browser-verified, not PTK-native qualification')
+  for (const guide of labGuides.guides) {
+    assert.ok(!('ptkQualified' in guide))
+    assert.ok(!('ruleId' in guide))
+  }
+  const badGroup = structuredClone(labGuides)
+  badGroup.guides[0].groupIds.jwt = 'browser-state'
+  assert.throws(() => validateLabGuides(badGroup, labTracks, canonicalChallenges), /invalid group/)
+  const duplicate = structuredClone(labGuides)
+  duplicate.guides.push(structuredClone(duplicate.guides[0]))
+  assert.throws(() => validateLabGuides(duplicate, labTracks, canonicalChallenges), /duplicate lab/)
+  const falseClaim = structuredClone(labGuides)
+  falseClaim.guides[0].ptkQualified = true
+  assert.throws(() => validateLabGuides(falseClaim, labTracks, canonicalChallenges), /presentation-only fields/)
+  const missingEvidence = structuredClone(labGuides)
+  missingEvidence.guides[0].fixtureTest = 'test/not-real.browser.test.mjs'
+  assert.throws(() => validateLabGuides(missingEvidence, labTracks, canonicalChallenges), /missing browser test/)
+})
+
 test('full-corpus source ledger is current and accounts for every selected source file', () => {
   assert.equal(sourceLedger.schema, 'owasp-ptk-playground-source-ledger/v1')
   assert.equal(sourceLedger.version, 1)
@@ -76,6 +159,7 @@ test('full-corpus source ledger is current and accounts for every selected sourc
     'atomic',
     'targets',
     'assets/css',
+    'assets/icons',
     'assets/js',
     'assets/vendor'
   ])
@@ -308,8 +392,14 @@ test('every classified historical SAST assertion has a separate generated review
     const repairedScript = read(`${repairedDirectory}case.js`)
     assertAtomicWorkbench(reviewHtml, 'SAST', 'review')
     assertAtomicWorkbench(repairedHtml, 'SAST', 'fixed')
-    assert.equal((reviewHtml.match(/<script\b/g) || []).length, 1)
-    assert.equal((repairedHtml.match(/<script\b/g) || []).length, 1)
+    const expectedScripts = []
+    if (['global-eval', 'jquery-html'].includes(challenge.operationKind)) expectedScripts.push('../../../../../assets/vendor/jquery/jquery-3.7.1.min.js')
+    if (challenge.sourcePath.includes('client_template_injection')) expectedScripts.push('../../../../../assets/vendor/underscore/underscore-1.13.6.min.js')
+    expectedScripts.push('./case.js')
+    for (const markup of [reviewHtml, repairedHtml]) {
+      assert.deepEqual([...markup.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(match => match[1]), expectedScripts, challenge.id + ': exact reviewed local dependencies')
+      assert.equal((markup.match(/<script\b/g) || []).length, expectedScripts.length, challenge.id + ': no extra inline scripts')
+    }
     assert.notEqual(reviewScript, repairedScript, `review/control scripts are identical: ${challenge.id}`)
     assert.doesNotMatch(reviewHtml + repairedHtml + reviewScript + repairedScript, /<script[^>]+src=["']https?:|import\s*\([^)]*https?:/i)
     assert.doesNotThrow(() => new vm.Script(reviewScript, { filename: `${challenge.id}:review` }))
@@ -447,6 +537,43 @@ test('canonical families and playlists reference challenges without copying chal
     canonicalPlaylists.playlists.find((playlist) => playlist.id === 'browser-context-demo').challengeIds,
     demo.chapters.map((chapter) => chapter.missionId)
   )
+})
+
+test('Browser security workshop reuses four canonical missions while preserving every existing playlist', () => {
+  const byId = new Map(canonicalPlaylists.playlists.map((playlist) => [playlist.id, playlist]))
+  const existingPlaylists = {
+    'browser-context-demo': demo.chapters.map((chapter) => chapter.missionId),
+    'current-browser-missions': missions.missions.map((mission) => mission.id),
+    'static-to-runtime-evidence': ['support-widget', 'live-profile-preview', 'saved-workspace', 'transient-route-notice', 'imported-request-preferences'],
+    'browser-state-and-navigation': ['saved-workspace', 'imported-request-preferences', 'live-profile-preview', 'transient-route-notice'],
+    'browser-dast-evidence': ['deployment-response-boundary', 'session-bound-order-search', 'transient-route-notice'],
+    'dependency-timing': ['support-widget', 'on-demand-analytics', 'angular-expression-dependency'],
+    'spa-deep-dive': ['history-order-router', 'lazy-route-module', 'same-origin-child-tab']
+  }
+  assert.deepEqual([...byId.keys()], [...Object.keys(existingPlaylists), 'browser-security-workshop'])
+  for (const [id, challengeIds] of Object.entries(existingPlaylists)) {
+    assert.deepEqual(byId.get(id).challengeIds, challengeIds, `${id}: existing membership/order`)
+  }
+  const workshopIds = ['saved-workspace', 'support-widget', 'stored-xss', 'on-demand-analytics']
+  assert.deepEqual(byId.get('browser-security-workshop').challengeIds, workshopIds)
+  assert.equal(new Set(workshopIds).size, 4)
+  for (const id of workshopIds) {
+    const challenge = canonicalChallenges.challenges.find((entry) => entry.id === id)
+    const mission = missions.missions.find((entry) => entry.id === id)
+    assert.ok(challenge && mission, `${id}: canonical challenge and authored mission`)
+    assert.equal(challenge.guidance.route, mission.route, `${id}: reuse the existing guide`)
+    assert.equal(challenge.targets.review.route, mission.targets.review.route, `${id}: reuse the review target`)
+    assert.equal(challenge.targets.repaired.route, mission.targets.repaired.route, `${id}: reuse the repaired target`)
+  }
+  for (const page of ['index.html', 'labs/browser-context/index.html']) {
+    const link = read(page).match(/<a\b[^>]*\bdata-workshop-journey\b[^>]*href="([^"]+)"[^>]*>/)?.[1]
+    assert.ok(link, `${page}: workshop entry`)
+    const pageUrl = new URL(page.replace(/index\.html$/, ''), 'https://example.test/ptk-playground/')
+    const workshopUrl = new URL(link, pageUrl)
+    assert.equal(workshopUrl.origin, pageUrl.origin, `${page}: no invented localhost target`)
+    assert.equal(workshopUrl.pathname, '/ptk-playground/play/', `${page}: project-subpath link`)
+    assert.equal(workshopUrl.searchParams.get('playlist'), 'browser-security-workshop')
+  }
 })
 
 test('generated scanner feed is a complete neutral projection of canonical targets', () => {
@@ -846,7 +973,7 @@ test('Play and Explore render from canonical catalogues rather than handwritten 
     assert.doesNotMatch(page, /Legacy missions|Compatibility target view/, `${name} promotes a compatibility directory`)
     assert.match(page, /https:\/\/github\.com\/ptklabs\/ptk-playground#run-the-complete-local-demo-with-docker/)
   }
-  assert.match(renderer, /text: 'Run locally for DAST'/)
+  assert.match(renderer, /text: 'Run locally'/)
   assert.match(renderer, /https:\/\/github\.com\/ptklabs\/ptk-playground#run-the-complete-local-demo-with-docker/)
   assert.match(play, /data-playlist-list/)
   assert.match(play, /data-playlist-challenges/)
@@ -879,13 +1006,8 @@ test('fixture markup has no duplicate static element IDs', () => {
   assert.deepEqual(duplicates, [])
 })
 
-test('known legacy remote fixture dependencies are bounded and cannot grow silently', () => {
+test('fixture script and stylesheet dependencies are local', () => {
   const known = new Set([
-    'sast/ajax_request_header.advanced.html|https://code.jquery.com/jquery-3.7.1.min.js',
-    'sast/client_template_injection.advanced.html|https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.13.6/underscore-min.js',
-    'sast/dom_selector.advanced.html|https://code.jquery.com/jquery-3.7.1.min.js',
-    'sast/javascript_injection_taint.advanced.html|https://code.jquery.com/jquery-3.7.1.min.js',
-    'sast/link_manipulation.advanced.html|https://code.jquery.com/jquery-3.7.1.min.js'
   ])
   const actual = new Set()
   for (const file of walk(repoRoot).filter((entry) => entry.endsWith('.html'))) {
@@ -895,6 +1017,15 @@ test('known legacy remote fixture dependencies are bounded and cannot grow silen
     }
   }
   assert.deepEqual([...actual].sort(), [...known].sort())
+})
+
+test('the local Underscore template dependency is pinned to its reviewed upstream files', () => {
+  const source = readJson('assets/vendor/underscore/SOURCE.json')
+  assert.equal(source.package, 'underscore')
+  assert.equal(source.version, '1.13.6')
+  assert.equal(source.revision, 'bd2d35c87620a7da36250a006c97fdae89f4902d')
+  for (const [file, metadata] of Object.entries(source.files)) assert.equal(sha256('assets/vendor/underscore/' + file), metadata.sha256)
+  assert.match(read('assets/vendor/underscore/LICENSE.txt'), /permission is hereby granted/i)
 })
 
 test('the local AngularJS canary dependency is pinned with its upstream license', () => {
@@ -1310,13 +1441,25 @@ test('local demo container preserves the bounded route-aware security contract',
   const preflight = read('scripts/demo-preflight.mjs')
   const packageJson = readJson('package.json')
 
-  assert.match(dockerfile, /^FROM node:22-bookworm-slim/m)
-  assert.match(dockerfile, /apt-get install --yes --no-install-recommends openssl/)
+  assert.match(dockerfile, /^FROM node:22-bookworm-slim@sha256:[a-f0-9]{64}$/m)
+  assert.match(dockerfile, /apt-get -o Acquire::Retries=0 install --yes --no-install-recommends openssl apt=2\.6\.2 libapt-pkg6\.0=2\.6\.2 tzdata=2026f-0\+deb12u1/)
   assert.match(dockerfile, /PTK_PLAYGROUND_HOST=0\.0\.0\.0/)
   assert.match(dockerfile, /^USER node$/m)
   assert.match(dockerfile, /^EXPOSE 3080 3443$/m)
   assert.match(dockerfile, /HEALTHCHECK[^\n]*\\\n\s*CMD \["node"/)
-  assert.match(dockerfile, /^RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund$/m)
+  assert.match(dockerfile, /CMD \["node", "passive\/healthcheck\.mjs"\]/)
+  assert.match(dockerfile, /HEALTHCHECK --interval=10s --timeout=10s --start-period=5s --retries=5/)
+  assert.ok(fs.existsSync(path.join(repoRoot, 'passive/healthcheck.mjs')), 'container health checker is packaged with the runtime')
+  assert.ok(dockerfile.includes("RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \\\n    && npm cache clean --force"), 'production install disables scripts and removes its package cache in the same layer')
+  const productionInstall = dockerfile.match(/^RUN npm ci [\s\S]*?(?=\n\n)/m)?.[0] || ''
+  const managerRemoval = productionInstall.match(/&& rm -rf ([^\n]+)/)?.[1].trim().split(/\s+/)
+  assert.deepEqual(managerRemoval, [
+    '/usr/local/lib/node_modules/npm', '/usr/local/bin/npm', '/usr/local/bin/npx',
+    '/opt/yarn-v1.22.22', '/usr/local/bin/yarn', '/usr/local/bin/yarnpkg',
+    '/usr/local/lib/node_modules/corepack', '/usr/local/bin/corepack'
+  ], 'remove only the inherited package-manager paths after installing production dependencies')
+  assert.ok(productionInstall.indexOf('npm cache clean --force') < productionInstall.indexOf('&& rm -rf'), 'clean the npm cache before removing its executable')
+  assert.match(dockerfile, /^CMD \["node", "passive\/server\.mjs"\]$/m, 'runtime starts with Node directly after package-manager removal')
   assert.doesNotMatch(dockerfile, /npm install|playwright/i)
   assert.deepEqual(packageJson.dependencies, { 'sql.js': '1.14.2' })
 
@@ -1327,7 +1470,7 @@ test('local demo container preserves the bounded route-aware security contract',
   assert.match(compose, /cap_drop:\s*\n\s*- ALL/)
   assert.match(compose, /\/tmp:size=16m,mode=1777/)
 
-  for (const excluded of ['.git', '.github', 'node_modules', 'test', 'scripts', '.env', '**/.DS_Store', '**/._*', '**/__MACOSX']) {
+  for (const excluded of ['.git', '.github', '.codex', 'docs', 'node_modules', 'test', 'scripts', '.env', '**/.DS_Store', '**/._*', '**/__MACOSX']) {
     assert.ok(dockerignore.split('\n').includes(excluded), `.dockerignore must exclude ${excluded}`)
   }
 
@@ -1339,4 +1482,31 @@ test('local demo container preserves the bounded route-aware security contract',
   assert.match(workflow, /docker build --tag ptk-playground:ci/)
   assert.match(workflow, /--publish 127\.0\.0\.1:3080:3080/)
   assert.match(workflow, /npm run demo:container:smoke/)
+})
+
+test('DOMPurify fixtures use the approved upstream library with recorded provenance', () => {
+  const receipt = JSON.parse(read('assets/vendor/dompurify/SOURCE.json'));
+  assert.equal(receipt.version, '3.4.17');
+  assert.equal(receipt.revision, 'a77a3e78b59f72fa4d1c83f22e121ad9cc7d3575');
+  assert.equal(receipt.files[0].sha256, 'cd37898f9782adf54820c413191b5691803f0f137c799d6edcfd38523b4c2c31');
+  for (const file of receipt.files) assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(repoRoot, 'assets/vendor/dompurify', file.file))).digest('hex'), file.sha256);
+  assert.doesNotMatch(read('iast/iast_trusted_types_and_sanitizer_misuse.advanced.html'), /window\.DOMPurify\s*=|window\.trustedTypes\s*=/);
+});
+
+test('hosting labels distinguish complete static exercises from backend and loopback requirements', () => {
+  const byId = new Map(canonicalChallenges.challenges.map(entry => [entry.id, entry]))
+  for (const challenge of canonicalChallenges.challenges) {
+    assert.ok(['static', 'local-server'].includes(challenge.hosting), challenge.id)
+    if (Object.values(challenge.targets).some(target => target.runtime)) assert.equal(challenge.hosting, 'local-server', challenge.id)
+  }
+  for (const id of ['saved-workspace', 'live-profile-preview', 'on-demand-analytics', 'iast.atomic.iast-iast-client-http-exfiltration.btn-fetch-headers', 'sast.atomic.sast-ajax-request-header.arh-copy-cookie']) {
+    assert.equal(byId.get(id).hosting, 'static', id)
+  }
+  for (const id of ['support-widget', 'stored-xss', 'jwt-none', 'sast.ajax-request-header', 'sast.jwt-client-misuse', 'iast.iast-response-field-reachability', 'iast.atomic.iast-iast-client-http-exfiltration.btn-fetch-body', 'iast.atomic.iast-iast-websocket-url-poisoning.btn-open']) {
+    assert.equal(byId.get(id).hosting, 'local-server', id)
+  }
+  const unknown = { id: 'future-unreviewed-case', targets: { review: { route: './future/' } } }
+  assert.throws(() => classifyHosting(unknown, { repoRoot, atomicById: new Map() }), /unreviewed_challenge_hosting/)
+  assert.throws(() => classifyHosting(unknown, { repoRoot, atomicById: new Map([[unknown.id, { operationKind: 'unreviewed-operation' }]]) }), /unreviewed_hosting_operation/)
+  assert.throws(() => classifyHosting(unknown, { repoRoot, atomicById: new Map([[unknown.id, { operationKind: 'eval' }]]) }), /unreviewed_challenge_hosting/)
 })

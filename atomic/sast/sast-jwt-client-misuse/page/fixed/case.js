@@ -5,7 +5,7 @@ const trigger = document.querySelector('#run-case')
 
 input.value = "eyJhbGciOiJub25lIn0.eyJyb2xlIjoiYWRtaW4ifQ."
 
-trigger.addEventListener('click', () => {
+trigger.addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {

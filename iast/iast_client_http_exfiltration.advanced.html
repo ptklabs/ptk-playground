@@ -32,6 +32,8 @@
       text-decoration: underline;
     }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -150,12 +152,12 @@
     const headersField = document.getElementById('headers');
     const bodyField = document.getElementById('body');
 
-    urlField.value = getParam('url') || "https://example.org/exfil?token=TAINT";
+    urlField.value = getParam('url') || (location.origin + '/api/echo');
     headersField.value = getParam('headers') || '{"Authorization":"Bearer TAINT"}';
     bodyField.value = getParam('body') || '{"token":"TAINT"}';
 
     document.getElementById('use-same-origin').onclick = () => {
-      urlField.value = location.origin + '/iast-probe';
+      urlField.value = location.origin + '/api/echo';
     };
 
     document.getElementById('use-cross-origin').onclick = () => {

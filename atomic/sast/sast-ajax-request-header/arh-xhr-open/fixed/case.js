@@ -3,9 +3,9 @@ const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 const trigger = document.querySelector('#run-case')
 
-input.value = "<strong data-ptk-evidence='atomic'>PTK atomic evidence</strong>"
+input.value = "#ptk-atomic-evidence"
 
-trigger.addEventListener('click', () => {
+trigger.addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {

@@ -17,12 +17,25 @@
     document.addEventListener('DOMContentLoaded', updateSummary);
   </script>
   <script>
+    function primeEvalSources() {
+      const payload = document.getElementById('inline_eval_payload').value;
+      const url = new URL(location.href);
+      url.searchParams.set('payload', payload);
+      history.replaceState(null, '', url);
+      document.cookie = 'payload=' + encodeURIComponent(payload) + '; path=/';
+      localStorage.setItem('payload', payload);
+      sessionStorage.setItem('payload', payload);
+      window.name = payload;
+      document.getElementById('eval-status').textContent = 'Sources primed. Choose an EXT action. Referrer needs a link from another local page with a payload query.';
+    }
     // helper to inject a sample hash payload without reloading
     function setHashPayload() {
       const sample = "alert('hash-inline')";
       location.hash = encodeURIComponent(sample);
     }
   </script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 
 <body>
@@ -41,10 +54,12 @@
     <p class="meta">This page mixes inline <code class="inline">eval</code>-style sinks with external helper scripts. Inline scenarios execute automatically; external ones are opt-in via buttons.</p>
 
     <div class="controls">
+      <button class="btn secondary" id="prime-eval-sources" type="button" onclick="primeEvalSources()">Prime sources</button>
       <a class="btn secondary" href="?payload=alert(1)">Use query payload</a>
-      <button class="btn secondary" type="button" onclick="setHashPayload()">Set hash payload</button>
+      <button id="button-1-set-hash-payload" class="btn secondary" type="button" onclick="setHashPayload()">Set hash payload</button>
     </div>
 
+    <p id="eval-status" role="status">Use Prime sources before the EXT storage, cookie, window.name and query examples; Set hash payload prepares the hash example.</p>
     <!-- Inline scenarios -->
     <h2 class="section-title">Inline scenarios</h2>
     <div class="grid">
@@ -114,7 +129,7 @@ function inlineEvalFromField(fieldId) {
 }</pre>
         <div class="field">
           <input id="inline_eval_payload" type="text" value="alert('inline-field')" />
-          <button class="btn" type="button" onclick="inlineEvalFromField('inline_eval_payload')">Run inline eval(field)</button>
+          <button id="button-2-run-inline-eval-field" class="btn" type="button" onclick="inlineEvalFromField('inline_eval_payload')">Run inline eval(field)</button>
         </div>
         <script>
           function inlineEvalFromField(fieldId) {
@@ -209,31 +224,31 @@ function inlineEvalFromField(fieldId) {
         <div class="card-meta"><strong>Direct DOM sources → eval()</strong></div>
         <pre data-severity="high, low">onclick="extEvalFromHash()"</pre>
         <div class="controls">
-          <button class="btn" type="button" onclick="extEvalFromHash()">EXT: location.hash</button>
+          <button id="button-3-ext-location-hash" class="btn" type="button" onclick="extEvalFromHash()">EXT: location.hash</button>
         </div>
         <pre data-severity="high, low">onclick="extEvalFromSearch()"</pre>
         <div class="controls">
-          <button class="btn" type="button" onclick="extEvalFromSearch()">EXT: URLSearchParams</button>
+          <button id="button-4-ext-urlsearchparams" class="btn" type="button" onclick="extEvalFromSearch()">EXT: URLSearchParams</button>
         </div>
         <pre data-severity="high">onclick="extEvalFromWindowName()"</pre>
         <div class="controls">
-          <button class="btn" type="button" onclick="extEvalFromWindowName()">EXT: window.name</button>
+          <button id="button-5-ext-window-name" class="btn" type="button" onclick="extEvalFromWindowName()">EXT: window.name</button>
         </div>
         <pre data-severity="high">onclick="extEvalFromReferrer()"</pre>
         <div class="controls">
-          <button class="btn" type="button" onclick="extEvalFromReferrer()">EXT: document.referrer</button>
+          <button id="button-6-ext-document-referrer" class="btn" type="button" onclick="extEvalFromReferrer()">EXT: document.referrer</button>
         </div>
         <pre data-severity="high">onclick="extEvalFromCookie()"</pre>
         <div class="controls">
-          <button class="btn" type="button" onclick="extEvalFromCookie()">EXT: document.cookie</button>
+          <button id="button-7-ext-document-cookie" class="btn" type="button" onclick="extEvalFromCookie()">EXT: document.cookie</button>
         </div>
         <pre data-severity="high">onclick="extEvalFromLocalStorage()"</pre>
         <div class="controls">
-          <button class="btn" type="button" onclick="extEvalFromLocalStorage()">EXT: localStorage</button>
+          <button id="button-8-ext-localstorage" class="btn" type="button" onclick="extEvalFromLocalStorage()">EXT: localStorage</button>
         </div>
         <pre data-severity="high">onclick="extEvalFromSessionStorage()"</pre>
         <div class="controls">
-          <button class="btn" type="button" onclick="extEvalFromSessionStorage()">EXT: sessionStorage</button>
+          <button id="button-9-ext-sessionstorage" class="btn" type="button" onclick="extEvalFromSessionStorage()">EXT: sessionStorage</button>
         </div>
         <p class="meta">Implementations live in <code class="inline">js/eval/eval_external_sources.js</code>.</p>
       </div>

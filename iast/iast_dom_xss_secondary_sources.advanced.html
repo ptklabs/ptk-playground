@@ -16,6 +16,8 @@
     .sink-box { min-height: 64px; background: #0b1220; border: 1px dashed #1f2937; border-radius: 8px; padding: 10px; }
     .back-link { display: inline-block; margin-bottom: 12px; color: #93c5fd; text-decoration: none; font-weight: 600; }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -23,7 +25,7 @@
   <p class="note">Covers secondary-source DOM XSS rules using cookie, storage, window.name, hash route, postMessage, and referrer-driven setups.</p>
   <div class="card">
     <label for="payload">HTML payload</label>
-    <textarea id="payload"><img src=x onerror="window.__ptk_secondary_xss=1"></textarea>
+    <textarea id="payload"><img src=data:, onerror="window.__ptk_secondary_xss=1"></textarea>
     <label for="sourceType">Secondary source</label>
     <select id="sourceType">
       <option value="cookie">cookie</option>
@@ -102,7 +104,7 @@
     document.getElementById('btn-inner').onclick = () => { target.innerHTML = getCurrentPayload(); };
     document.getElementById('btn-outer').onclick = () => { target.outerHTML = '<div id="target" class="sink-box">' + getCurrentPayload() + '</div>'; };
     document.getElementById('btn-adjacent').onclick = () => { target.insertAdjacentHTML('beforeend', getCurrentPayload()); };
-    document.getElementById('btn-write').onclick = () => { document.open(); document.write(getCurrentPayload()); document.close(); };
+    document.getElementById('btn-write').onclick = () => { const payload = getCurrentPayload(); const preview = frame.contentWindow.document; preview.open(); preview.write(payload); preview.close(); };
     document.getElementById('btn-mutation').onclick = () => {
       const holder = document.createElement('div');
       holder.innerHTML = getCurrentPayload();

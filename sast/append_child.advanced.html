@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="stylesheet" href="./css/style.css" type="text/css" />
   <!-- External scripts -->
+  <script src="../assets/vendor/jquery/jquery-3.7.1.min.js"></script>
   <script src="js/sources.js"></script>
   <script src="js/append_child/append_child_sink.js"></script>
   <script src="js/append_child/append_child_external_sources.js"></script>
@@ -23,6 +24,8 @@
   <script>
     document.addEventListener('DOMContentLoaded', updateSummary);
   </script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 
 <body>
@@ -56,9 +59,21 @@
 
     <div class="controls">
       <a class="btn secondary" href="?payload=%3Cscript%3Ealert('qs')%3C/script%3E">Use query payload</a>
-      <button class="btn secondary" type="button" onclick="setHashPayload()">Set hash payload</button>
+      <button id="button-1-set-hash-payload" class="btn secondary" type="button" onclick="setHashPayload()">Set hash payload</button>
     </div>
 
+<div class="controls"><button id="prime-append-sources" type="button" onclick="primeAppendSources()">Prime sources</button><p class="meta">Primes query, hash, cookie, browser storage and window.name from the field above. Referrer examples require opening this page from another local page.</p></div>
+<script>
+function primeAppendSources() {
+  const payload = document.getElementById('inline_appendchild_payload').value;
+  const url = new URL(location.href); url.searchParams.set('payload', payload); history.replaceState(null, '', url);
+  document.cookie = 'payload=' + encodeURIComponent(payload) + '; path=/';
+  localStorage.setItem('payload', payload); sessionStorage.setItem('payload', payload); window.name = payload;
+  location.hash = encodeURIComponent(payload);
+  const values = { 'bootstrap-cookie': payload, 'bootstrap-ls': payload, 'bootstrap-ss': payload, 'bootstrap-wn': payload, 'bootstrap-ref': document.referrer || '(empty: open through a local link)' };
+  for (const [id, value] of Object.entries(values)) { const target = document.getElementById(id); if (target) target.textContent = value; }
+}
+</script>
     <!-- Inline scenarios -->
     <h2 class="section-title">Inline scenarios</h2>
     <div class="grid">
@@ -126,7 +141,7 @@ function inlineAppendChildFromField(fieldId, targetId) {
 }</pre>
         <div class="field">
           <input id="inline_appendchild_payload" type="text" value="<div onclick=alert('inline')>Click me</div>" />
-          <button class="btn" type="button" onclick="inlineAppendChildFromField('inline_appendchild_payload', 'inline-appendchild-target')">Append inline field</button>
+          <button id="button-2-append-inline-field" class="btn" type="button" onclick="inlineAppendChildFromField('inline_appendchild_payload', 'inline-appendchild-target')">Append inline field</button>
         </div>
         <script>
           function inlineAppendChildFromField(fieldId, targetId) {
@@ -147,7 +162,7 @@ function jQueryAppend(fieldId, targetId) {
 }</pre>
         <div class="field">
           <input id="inline_appendchild_jquery_payload" type="text" value="<div onclick=alert('inline')>Click me</div>" />
-          <button class="btn" type="button" onclick="inlineAppendChildFromField('inline_appendchild_jquery_payload', 'inline-appendchild-target')">Append inline field</button>
+          <button id="button-3-append-inline-field" class="btn" type="button" onclick="jQueryAppend('inline_appendchild_jquery_payload', 'inline-appendchild-target')">Append inline field</button>
         </div>
         <script>
           function jQueryAppend(fieldId, targetId) {
@@ -192,7 +207,7 @@ function jQueryAppend(fieldId, targetId) {
         <div class="card-meta"><strong>Direct DOM sources</strong></div>
         <pre>onclick="extAppendChildFromLocalStorage()"</pre>
         <div class="controls">
-          <button class="btn" data-severity="high" type="button" onclick="extAppendChildFromLocalStorage()">EXT: URLSearchParams</button>
+          <button id="button-4-ext-urlsearchparams" class="btn" data-severity="high" type="button" onclick="extAppendChildFromSearch()">EXT: URLSearchParams</button>
         </div>
         <div class="render-target" id="external-appendchild-target">External DOM source target</div>
       </div>

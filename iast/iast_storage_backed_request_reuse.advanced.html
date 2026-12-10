@@ -13,6 +13,8 @@
     .note { color: #94a3b8; font-size: 0.9rem; }
     .back-link { display:inline-block; margin-bottom:12px; color:#93c5fd; text-decoration:none; font-weight:600; }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -20,7 +22,7 @@
   <p class="note">Covers reuse of storage-backed request URLs and headers in fetch and XHR.</p>
   <div class="card">
     <label for="storedUrl">Stored request URL</label>
-    <input id="storedUrl" type="text" value="https://example.org/stored-request?ptk=1">
+    <input id="storedUrl" type="text" value="/api/echo?stored=1?ptk=1">
     <label for="storedHeader">Stored request header</label>
     <input id="storedHeader" type="text" value="Bearer storage-backed-token">
     <label for="sourceType">Storage source</label>

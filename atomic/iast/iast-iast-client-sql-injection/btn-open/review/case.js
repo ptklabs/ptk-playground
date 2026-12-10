@@ -8,12 +8,13 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
+    if (typeof openDatabase !== 'function') { evidence.dataset.state = 'unsupported'; evidence.textContent = 'Static inspection only: Web SQL is unavailable in this browser'; return; }
     const databaseName = input.value;
     if (typeof openDatabase === 'function') openDatabase(databaseName, '1.0', 'PTK', 1024);
     evidence.textContent = 'Value used by Web SQL';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'
-    evidence.textContent = 'Operation reached the browser boundary: ' + error.name
+    evidence.textContent = 'Operation failed: ' + error.name + ': ' + error.message
   }
 })

@@ -51,7 +51,7 @@ async function close(server) {
 test('saved-workspace carries state into a child document and repairs only its rendering sink', async () => {
   const server = createServer()
   await listen(server)
-  const browser = await chromium.launch({ headless: true })
+  const browser = await chromium.launch({ headless: true, chromiumSandbox: true })
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
     const page = await context.newPage()

@@ -1,6 +1,6 @@
 {
   "name": "@ptklabs/ptk-playground",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Scanner-neutral browser-security campaigns and deterministic fixtures for OWASP PTK and other browser scanners.",
   "license": "MIT",
@@ -11,15 +11,16 @@
   },
   "homepage": "https://ptklabs.github.io/ptk-playground/",
   "scripts": {
-    "test": "node --test test/playground.structure.test.mjs",
+    "test": "node --test test/playground.structure.test.mjs test/healthcheck.test.mjs test/public-lab-files.test.mjs test/catalogue-runtime.test.mjs",
     "test:browser": "node --test --test-concurrency=1 test/*.browser.test.mjs test/playground.browser-smoke.mjs",
     "test:all": "npm run test && npm run test:browser",
     "catalog:generate": "node scripts/build-corpus-ledger.mjs && node scripts/build-atomic-sast.mjs && node scripts/build-atomic-iast.mjs && node scripts/build-corpus-ledger.mjs && node scripts/build-family-directories.mjs && node scripts/build-corpus-ledger.mjs && node scripts/build-dast-contracts.mjs && node scripts/build-corpus-ledger.mjs && node scripts/build-sca-catalog.mjs && node scripts/build-canonical-catalog.mjs",
-    "catalog:check": "node scripts/build-corpus-ledger.mjs --check && node scripts/build-atomic-sast.mjs --check && node scripts/build-atomic-iast.mjs --check && node scripts/build-family-directories.mjs --check && node scripts/build-dast-contracts.mjs --check && node scripts/build-sca-catalog.mjs --check && node scripts/build-canonical-catalog.mjs --check",
+    "catalog:check": "node scripts/build-corpus-ledger.mjs --check && node scripts/build-atomic-sast.mjs --check && node scripts/build-atomic-iast.mjs --check && node scripts/build-family-directories.mjs --check && node scripts/build-dast-contracts.mjs --check && node scripts/build-sca-catalog.mjs --check && node scripts/build-canonical-catalog.mjs --check && node scripts/check-lab-tracks.mjs && node scripts/check-lab-guides.mjs",
     "serve": "node passive/server.mjs",
     "demo": "node passive/server.mjs",
     "demo:preflight": "node scripts/demo-preflight.mjs",
-    "demo:container:smoke": "node scripts/container-smoke.mjs"
+    "demo:container:smoke": "node scripts/container-smoke.mjs",
+    "test:research-fixture": "node --test test/api-research-fixture.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.1"

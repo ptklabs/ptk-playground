@@ -27,6 +27,8 @@
       text-decoration: underline;
     }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -37,7 +39,7 @@
     <label for="url">IFrame URL (tainted)</label>
     <input id="url" type="text" placeholder="https://attacker.example/app#token=TAINT">
     <label for="srcdoc">IFrame srcdoc (tainted HTML)</label>
-    <textarea id="srcdoc" placeholder="&lt;img src=x onerror=alert('iframe')&gt;"></textarea>
+    <textarea id="srcdoc" placeholder="&lt;img src=data:, onerror=alert('iframe')&gt;"></textarea>
     <button id="prime">Prime taint sources</button>
     <p class="note">Taint is read from ?url=..., ?srcdoc=..., the hash fragment, or the inputs above when primed.</p>
   </div>
@@ -69,8 +71,8 @@
 
     const urlField = document.getElementById('url');
     const srcdocField = document.getElementById('srcdoc');
-    urlField.value = getParam('url') || 'https://attacker.example/embed?token=TAINT';
-    srcdocField.value = getParam('srcdoc') || "<img src=x onerror=alert('iframe')>";
+    urlField.value = getParam('url') || '/api/echo?embed=1?token=TAINT';
+    srcdocField.value = getParam('srcdoc') || "<img src=data:, onerror=alert('iframe')>";
 
     document.getElementById('prime').onclick = () => {
       primeSources(urlField.value, srcdocField.value);

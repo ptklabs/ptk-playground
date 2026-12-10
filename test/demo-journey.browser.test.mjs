@@ -89,7 +89,7 @@ async function stopRouteServer(child) {
 test('curated demo keeps static mode bounded and enables the full local presenter journey', async () => {
   const staticServer = createStaticServer()
   await listen(staticServer)
-  const browser = await chromium.launch({ headless: true })
+  const browser = await chromium.launch({ headless: true, chromiumSandbox: true })
   let routeServer
   try {
     const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1280, height: 900 } })

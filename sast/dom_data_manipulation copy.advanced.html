@@ -26,6 +26,8 @@
       updateSummary();
     });
   </script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 
 <body>
@@ -57,7 +59,7 @@
         <div class="card-meta"><strong>INLINE-1 (High): Hash/query → script src/text</strong></div>
         <pre>// inline-script[#1]
 function inlineLoadScriptFromHash() {
-  const payload = location.hash.slice(1) || location.search || "javascript:alert('script')";
+  const payload = location.hash.slice(1) || location.search || "data:text/javascript,document.body.dataset.ptkScriptLoaded=%22true%22";
   let scriptTag = document.getElementById('inline-script-payload');
   if (!scriptTag) {
     scriptTag = document.createElement('script');
@@ -71,7 +73,7 @@ function inlineLoadScriptFromHash() {
 inlineLoadScriptFromHash();</pre>
         <script>
           function inlineLoadScriptFromHash() {
-            const payload = location.hash.slice(1) || location.search || "javascript:alert('script')";
+            const payload = location.hash.slice(1) || location.search || "data:text/javascript,document.body.dataset.ptkScriptLoaded=%22true%22";
             let scriptTag = document.getElementById('inline-script-payload');
             if (!scriptTag) {
               scriptTag = document.createElement('script');
@@ -101,7 +103,7 @@ function inlineRewriteNavigation() {
   const dest = field.value || location.hash.slice(1) || getCookieByName('ptk_dest') || "javascript:alert('form')";
 
   if (!sessionStorage.getItem('profilePayload')) {
-    sessionStorage.setItem('profilePayload', "<img src=x onerror=console.log(1)>");
+    sessionStorage.setItem('profilePayload', "<img src=data:, onerror=console.log(1)>");
   }
 
   navLink.href = dest;
@@ -142,7 +144,7 @@ window.addEventListener('message', inlineSetProfilePlaceholder);</pre>
             const dest = field.value || location.hash.slice(1) || getCookieByName('ptk_dest') || "javascript:alert('form')";
 
             if (!sessionStorage.getItem('profilePayload')) {
-              sessionStorage.setItem('profilePayload', "<img src=x onerror=alert('profile')>");
+              sessionStorage.setItem('profilePayload', "<img src=data:, onerror=alert('profile')>");
             }
 
             navLink.href = dest;
@@ -179,7 +181,7 @@ function inlineApplyTaintedStyles() {
   const card = document.getElementById('inline-themed-card');
   const storedButtonStyle = localStorage.getItem('buttonStyle');
   const storedCardCss = localStorage.getItem('cardCss');
-  const payload = location.hash.slice(1) || "javascript:alert('style')";
+  const payload = location.hash.slice(1) || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
 
   button.setAttribute('style', storedButtonStyle || "background:red;color:#fff;");
   card.style.cssText = storedCardCss || "background:#fee;border:2px dashed #c00;padding:1rem;";
@@ -208,7 +210,7 @@ function inlineApplyTaintedStyles() {
         <div class="card-meta"><strong>INLINE-4 (High): Cookies/hash → history/title/location</strong></div>
         <pre>// inline-script[#4]
 function inlineMutateHistory() {
-  const payload = document.cookie || location.hash.slice(1) || "javascript:alert('history')";
+  const payload = document.cookie || location.hash.slice(1) || location.pathname + '?history=demo';
 
   history.pushState({ jump: payload }, payload, payload);
   history.replaceState({ end: window.name || payload }, window.name || payload, window.name || payload);
@@ -223,7 +225,7 @@ function inlineMutateHistory() {
 }</pre>
         <script>
           function inlineMutateHistory() {
-            const payload = document.cookie || location.hash.slice(1) || "javascript:alert('history')";
+            const payload = document.cookie || location.hash.slice(1) || location.pathname + '?history=demo';
 
             history.pushState({ jump: payload }, payload, payload);
             history.replaceState({ end: window.name || payload }, window.name || payload, window.name || payload);
@@ -255,7 +257,7 @@ function inlineRenderMarkup() {
 
   hero.innerHTML = payload;
   zone.outerHTML = outerPayload;
-  handlerBtn.setAttribute('onclick', payload);
+  handlerBtn.setAttribute('onclick', window.name || 'console.log("PTK inline handler")');
 }
 inlineRenderMarkup();</pre>
         <div class="render-target" id="inline-hero">Hero content</div>
@@ -271,7 +273,7 @@ inlineRenderMarkup();</pre>
 
             hero.innerHTML = payload;
             zone.outerHTML = outerPayload;
-            handlerBtn.setAttribute('onclick', payload);
+            handlerBtn.setAttribute('onclick', window.name || 'console.log("PTK inline handler")');
           }
           inlineRenderMarkup();
         </script>

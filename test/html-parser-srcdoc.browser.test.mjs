@@ -147,7 +147,7 @@ test('DOMParser and iframe.srcdoc pairs preserve exact browser behavior in Chrom
 
   try {
     for (const [name, browserType] of [['Chromium', chromium], ['Firefox', firefox]]) {
-      const browser = await browserType.launch({ headless: true })
+      const browser = await browserType.launch({ headless: true, ...(browserType.name() === 'chromium' ? { chromiumSandbox: true } : {}) })
       const context = await browser.newContext()
       const page = await context.newPage()
       const pageErrors = []

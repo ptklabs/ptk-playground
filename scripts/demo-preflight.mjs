@@ -76,6 +76,23 @@ const encodeJwtPart = (value) => Buffer.from(JSON.stringify(value)).toString("ba
 const jwtPayload = encodeJwtPart({ sub: "ptk-playground", scope: "demo" });
 const jwtToken = (header, signature = "invalid") => `${encodeJwtPart(header)}.${jwtPayload}.${signature}`;
 
+// The workshop reuses canonical public targets; this preflight checks readiness,
+// never native PTK findings or execution of a browser security scenario.
+const workshopChallengeIds = ["saved-workspace", "support-widget", "stored-xss", "on-demand-analytics"];
+const workshopSourceAssets = [
+  "/targets/saved-workspace/workspace-editor.js",
+  "/targets/saved-workspace/vulnerable/dashboard.js",
+  "/targets/saved-workspace/fixed/dashboard.js",
+  "/targets/support-widget/vulnerable/widget.js",
+  "/targets/support-widget/fixed/widget.js",
+  "/targets/stored-xss/vulnerable/render.js",
+  "/targets/stored-xss/fixed/render.js",
+  "/assets/js/stored-xss-lab.js",
+  "/targets/on-demand-analytics/analytics-loader.js",
+  "/assets/vendor/jquery/jquery-3.4.1.min.js",
+  "/assets/vendor/jquery/jquery-3.7.1.min.js"
+];
+
 const [httpPort, httpsPort] = await Promise.all([allocatePort(), allocatePort()]);
 assert.notEqual(httpPort, httpsPort, "preflight ports must be distinct");
 
@@ -152,6 +169,75 @@ try {
     }
   }
 
+  const [workshopPage, playlistsResponse, challengesResponse] = await Promise.all([
+    request(`${httpOrigin}/play/?playlist=browser-security-workshop`),
+    request(`${httpOrigin}/catalog/playlists.json`),
+    request(`${httpOrigin}/catalog/challenges.json`)
+  ]);
+  for (const [label, response] of Object.entries({ workshopPage, playlistsResponse, challengesResponse })) {
+    assert.equal(response.status, 200, `${label} must return HTTP 200`);
+  }
+  const playlists = JSON.parse(playlistsResponse.body);
+  const challenges = JSON.parse(challengesResponse.body);
+  assert.equal(playlists.schema, "owasp-ptk-playground-playlists/v1");
+  assert.equal(challenges.schema, "owasp-ptk-playground-challenges/v1");
+  const workshopPlaylists = playlists.playlists.filter((playlist) => playlist.id === "browser-security-workshop");
+  assert.equal(workshopPlaylists.length, 1, "Workshop playlist must have one canonical definition");
+  assert.deepEqual(workshopPlaylists[0].challengeIds, workshopChallengeIds, "Workshop playlist must retain its exact four canonical cases and order");
+  assert.deepEqual(
+    playlists.playlists.find((playlist) => playlist.id === "browser-context-demo")?.challengeIds,
+    demoCatalog.chapters.map((chapter) => chapter.missionId),
+    "the legacy browser-context-demo playlist must retain its existing chapters"
+  );
+  assert.ok(playlists.playlists.some((playlist) => playlist.id === "spa-deep-dive"), "the legacy SPA Deep Dive playlist must remain available");
+
+  const workshopPageRoutes = [];
+  for (const id of workshopChallengeIds) {
+    const entries = challenges.challenges.filter((challenge) => challenge.id === id);
+    assert.equal(entries.length, 1, `${id} must have one canonical challenge`);
+    const challenge = entries[0];
+    assert.equal(challenge.guidance.route, `./campaigns/${id}/`, `${id} must retain its canonical exercise route`);
+    workshopPageRoutes.push(challenge.guidance.route);
+    for (const [key, variant] of [["review", "vulnerable"], ["repaired", "fixed"]]) {
+      const route = challenge.targets[key]?.route;
+      assert.equal(route, `./targets/${id}/${variant}/`, `${id}.${key} must retain its existing physical route`);
+      workshopPageRoutes.push(route);
+      if (id === "saved-workspace") {
+        const childRoute = challenge.targets[key].journey?.childRoute;
+        assert.equal(childRoute, `/targets/${id}/${variant}/dashboard.html`, "Saved Workspace must retain its dashboard document");
+        workshopPageRoutes.push(childRoute);
+      }
+    }
+  }
+  for (const route of workshopPageRoutes) {
+    assertLocalRoute(route, "Workshop page route");
+    const response = await request(new URL(route, `${httpOrigin}/`));
+    assert.equal(response.status, 200, `Workshop page ${route} must be available`);
+    assert.match(String(response.headers["content-type"]), /^text\/html\b/i, `Workshop page ${route} must return HTML`);
+    assert.ok(response.body.length > 0, `Workshop page ${route} must not be empty`);
+  }
+  for (const route of workshopSourceAssets) {
+    const response = await request(`${httpOrigin}${route}`);
+    assert.equal(response.status, 200, `Workshop source ${route} must be available`);
+    assert.match(String(response.headers["content-type"]), /^(?:application|text)\/javascript\b/i, `Workshop source ${route} must return JavaScript`);
+    assert.ok(response.body.length > 0, `Workshop source ${route} must not be empty`);
+  }
+
+  // Check that the route-aware API exists without creating identities, changing
+  // stored content or resetting state. Browser behavior and native findings are
+  // qualified separately from these readiness requests.
+  for (const route of ["/api/labs/me", "/api/labs/stored-xss/messages"]) {
+    const response = await request(`${httpOrigin}${route}`);
+    assert.equal(response.status, 401, `${route} must require a lab session`);
+    assert.equal(JSON.parse(response.body).code, "SESSION_REQUIRED", `${route} must return the existing unauthenticated contract`);
+  }
+  for (const route of ["/api/labs/session", "/api/labs/reset"]) {
+    const response = await request(`${httpOrigin}${route}`);
+    assert.equal(response.status, 405, `${route} must reject a readiness GET`);
+    assert.equal(response.headers.allow, "POST", `${route} must preserve its existing POST method`);
+    assert.equal(JSON.parse(response.body).code, "METHOD_NOT_ALLOWED");
+  }
+
   const reviewPage = await request(`${httpsOrigin}/targets/session-bound-order-search/vulnerable/`);
   const repairedPage = await request(`${httpsOrigin}/targets/session-bound-order-search/fixed/`);
   assert.equal(reviewPage.status, 200, "order-search review page must be available over HTTPS");
@@ -218,7 +304,10 @@ try {
   assert.equal(JSON.parse(jwtJsonReview.body).code, "JWT_KID_PATH");
   assert.equal(jwtJsonControl.status, 401, "JWT JSON control must reject the same token");
 
-  console.log("OWASP PTK Playground demo preflight: PASS");
+  console.log("OWASP PTK Playground demo preflight: PASS (fixture/runtime readiness only)");
+  console.log(`  Browser security workshop entry: ${httpOrigin}/play/?playlist=browser-security-workshop`);
+  console.log("  Workshop playlist, paired pages, source assets and API availability: PASS");
+  console.log("  PTK-native findings, browser scenario outcomes and workshop delivery readiness: NOT CHECKED");
   console.log(`  Local presentation: ${httpOrigin}/play/?playlist=browser-context-demo`);
   console.log(`  Compatibility demo: ${httpOrigin}/demo/`);
   console.log(`  Scanner directory: ${httpOrigin}/scanner/`);

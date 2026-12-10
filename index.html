@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="./assets/css/playground.css">
   <script type="module" src="./assets/js/playground.js"></script>
   <script type="module" src="./assets/js/catalogue-app.js"></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/playground.svg">
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main">Skip to playground</a>
@@ -16,10 +18,9 @@
     <div class="site-header__inner">
       <a class="brand" href="./" aria-current="page"><span class="brand__mark" aria-hidden="true">PTK</span><span>OWASP PTK Playground</span></a>
       <nav class="site-nav" aria-label="Playground navigation">
+        <a href="./labs/">Labs</a>
         <a href="./play/">Play</a>
         <a href="./explore/">Explore</a>
-        <a href="./labs/jwt/">JWT Labs</a>
-        <a href="./labs/">Labs</a>
       </nav>
     </div>
   </header>
@@ -30,11 +31,6 @@
         <p class="eyebrow">Browser security where behaviour is the evidence</p>
         <h1>Find what source-only and traffic-only scanners can miss.</h1>
         <p class="hero__lede">Explore browser code, live runtime flows, authenticated requests, response metadata and loaded dependencies through deterministic vulnerable and repaired targets.</p>
-        <div class="hero__actions">
-          <a class="button" href="./play/">Play a guided path</a>
-          <a class="button button--secondary" href="./explore/">Explore every challenge</a>
-          <a class="button button--secondary" href="./labs/">Open workshop labs</a>
-        </div>
       </div>
       <aside class="hero__panel" aria-label="Current corpus accounting">
         <p class="eyebrow">Full-corpus accounting</p>
@@ -55,8 +51,14 @@
     </aside>
 
     <section class="section" aria-labelledby="choose-title">
-      <div class="section-heading"><div><p class="eyebrow">Start here</p><h2 id="choose-title">One corpus. Two clear ways in.</h2><p>Guidance and complete coverage use the same canonical challenge definitions.</p></div></div>
-      <div class="entry-grid">
+      <div class="section-heading"><div><p class="eyebrow">Start here</p><h2 id="choose-title">One corpus. Three clear ways in.</h2><p>Labs, guided journeys and complete coverage use the same canonical challenge definitions.</p></div></div>
+      <div class="mode-grid">
+        <article class="entry-card">
+          <span class="badge badge--mixed">Labs</span>
+          <h3>Choose a vulnerability collection</h3>
+          <p>Start with JWT, XSS, SQL injection, access control or browser-context cases. Each category separates target behaviour from verified PTK findings.</p>
+          <a class="button" href="./labs/">Browse lab categories</a>
+        </article>
         <article class="entry-card entry-card--play">
           <span class="badge badge--primary">Play</span>
           <h3>Follow a browser-security story</h3>
@@ -67,30 +69,23 @@
           <span class="badge badge--mixed">Explore</span>
           <h3>Search the complete catalogue</h3>
           <p>Filter all focused cases, controls and retained historical labs by engine, readiness, automation support or browser behaviour.</p>
-          <a class="button button--secondary" href="./explore/">Open the full catalogue</a>
+          <a class="button" href="./explore/">Open the full catalogue</a>
         </article>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="lab-tracks-title">
-      <div class="section-heading"><div><p class="eyebrow">Labs</p><h2 id="lab-tracks-title">Choose a lab category</h2><p>Each category lists its repeatable cases and says which PTK evidence has actually been verified. A vulnerable page alone is not a PTK finding.</p></div></div>
-      <div class="entry-grid">
-        <article class="entry-card"><span class="badge badge--mixed">JWT</span><h3>Token verification</h3><p>Compare five separate synthetic verifier attacks and browser token discovery, with PTK evidence status shown on each lab.</p><a class="button button--secondary" href="./labs/jwt/">Explore JWT labs</a></article>
-        <article class="entry-card"><span class="badge badge--mixed">XSS</span><h3>Script execution</h3><p>Five vulnerable/repaired browser labs across reflection, storage, HTML attributes, and two DOM sinks; additional source-to-sink missions are clearly marked as candidates.</p><a class="button button--secondary" href="./labs/xss/">Explore XSS labs</a></article>
-        <article class="entry-card"><span class="badge badge--mixed">SQL</span><h3>Query behavior</h3><p>Three distinct, bounded in-memory SQLite cases and their repaired controls.</p><a class="button button--secondary" href="./labs/sql/">Explore SQL labs</a></article>
-        <article class="entry-card"><span class="badge badge--primary">Browser context</span><h3>What a browser-only action reveals</h3><p>A dependency loaded after a click and a short-lived SPA route show why timing and runtime context matter.</p><a class="button button--secondary" href="./labs/browser-context/">Explore browser-context labs</a></article>
-        <article class="entry-card"><span class="badge badge--mixed">Access control</span><h3>Two users, one object</h3><p>Compare cross-owner reads, writes and a GraphQL query with ownership-enforcing controls.</p><a class="button button--secondary" href="./labs/access-control/">Explore access-control labs</a></article>
-      </div>
-      <p>Full-only manual proofs, detection fixtures and unqualified candidates are labelled on their category pages. <a href="./labs/">Browse all lab categories</a>.</p>
+    <section class="section" aria-labelledby="workshop-title">
+      <div class="section-heading"><div><p class="eyebrow">Browser security workshop</p><h2 id="workshop-title">Follow code, runtime flows and loaded dependencies.</h2><p>Four browser-focused exercises connect saved state, messages, stored content and action-loaded components. Compare each repaired control; stored-content actions need the local Node or Docker runtime.</p></div></div>
+      <a class="button" data-workshop-journey href="./play/?playlist=browser-security-workshop">Open the workshop journey</a>
     </section>
 
     <section class="section" aria-labelledby="browser-context-title">
       <div class="section-heading"><div><p class="eyebrow">Why browser context matters</p><h2 id="browser-context-title">Different engines observe different parts of one application.</h2></div></div>
       <div class="evidence-grid">
-        <article><span class="badge">SAST</span><h3>Code that is delivered</h3><p>Inspect scripts and HTML paths even when the vulnerable feature has not executed.</p><a href="./explore/?engine=SAST">Explore SAST cases</a></article>
-        <article><span class="badge badge--primary">IAST</span><h3>Code that actually runs</h3><p>Connect browser-controlled sources to live DOM, navigation, storage, messaging and request sinks.</p><a href="./explore/?engine=IAST">Explore IAST cases</a></article>
-        <article><span class="badge badge--mixed">DAST</span><h3>Traffic with real state</h3><p>Observe and safely mutate requests using the authentication, routes and application state available to the browser.</p><a href="./explore/?engine=DAST">Explore DAST cases</a></article>
-        <article><span class="badge badge--primary">SCA</span><h3>Dependencies that really load</h3><p>Identify components loaded initially or only after a user action, lazy route or child document.</p><a href="./explore/?engine=SCA">Explore SCA cases</a></article>
+        <article><span class="badge">SAST</span><h3>Code that is delivered</h3><p>Inspect scripts and HTML paths even when the vulnerable feature has not executed.</p><a class="button" href="./explore/?engine=SAST">Explore SAST cases</a></article>
+        <article><span class="badge badge--primary">IAST</span><h3>Code that actually runs</h3><p>Connect browser-controlled sources to live DOM, navigation, storage, messaging and request sinks.</p><a class="button" href="./explore/?engine=IAST">Explore IAST cases</a></article>
+        <article><span class="badge badge--mixed">DAST</span><h3>Traffic with real state</h3><p>Observe and safely mutate requests using the authentication, routes and application state available to the browser.</p><a class="button" href="./explore/?engine=DAST">Explore DAST cases</a></article>
+        <article><span class="badge badge--primary">SCA</span><h3>Dependencies that really load</h3><p>Identify components loaded initially or only after a user action, lazy route or child document.</p><a class="button" href="./explore/?engine=SCA">Explore SCA cases</a></article>
       </div>
     </section>
 
@@ -107,7 +102,7 @@
   <footer class="site-footer">
     <div class="site-footer__inner">
       <p>OWASP PTK Playground · Deliberately vulnerable fixtures for authorised testing.</p>
-      <nav aria-label="Project links"><a href="./play/">Play</a><a href="./explore/">Explore</a><a href="./labs/jwt/">JWT Labs</a><a href="https://owasp.org/www-project-penetration-testing-kit/">OWASP PTK</a><a href="https://github.com/ptklabs/ptk-playground">Source</a><a href="https://github.com/DenisPodgurskii/pentestkit/tree/master/docs/guide">Pentester guide</a></nav>
+      <nav aria-label="Project links"><a href="./labs/">Labs</a><a href="./play/">Play</a><a href="./explore/">Explore</a><a href="https://owasp.org/www-project-penetration-testing-kit/">OWASP PTK</a><a href="https://github.com/ptklabs/ptk-playground">Source</a><a href="https://github.com/DenisPodgurskii/pentestkit/tree/master/docs/guide">Pentester guide</a></nav>
     </div>
   </footer>
 </body>

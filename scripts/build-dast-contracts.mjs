@@ -10,6 +10,12 @@ const routes = JSON.parse(fs.readFileSync(path.join(repoRoot, 'catalog/legacy-ro
 const catalogCases = JSON.parse(fs.readFileSync(path.join(repoRoot, 'catalog/cases.json'), 'utf8')).cases
 const catalogDastRoutes = new Set(catalogCases.filter((entry) => entry.engine === 'dast-passive').map((entry) => entry.route))
 
+const serverSource = fs.readFileSync(path.join(repoRoot, 'passive/server.mjs'), 'utf8')
+const sourceInspectionBody = serverSource.match(/const sourceInspectionApis = new Set\(\[([^\]]*)\]\);/)?.[1]
+if (serverSource.includes('const sourceInspectionApis') && !sourceInspectionBody) throw new Error('source-inspection API declaration changed; review method extraction')
+const sourceInspectionRoutes = new Set([...(sourceInspectionBody || '').matchAll(/['"](\/api[^'"]*)['"]/g)].map(match => match[1]))
+
+
 function slug(value) {
   const base = String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'root'
   const digest = crypto.createHash('sha1').update(String(value)).digest('hex').slice(0, 8)
@@ -47,7 +53,12 @@ function isSecurityTarget(pathname) {
     '/passive/index.html',
     '/passive/css/index.css',
     '/passive/assets/header-disclosure-canary.js',
-    '/passive/header_disclosure_canary.html'
+    '/passive/header_disclosure_canary.html',
+    // Combined compatibility pages are already represented by Advanced entries.
+    '/passive/file_transfer_surface.html',
+    '/passive/deserialization_indicator.html',
+    '/passive/sourcemap_debug.html',
+    '/passive/token_param_surfaces.html'
   ].includes(pathname)
 }
 
@@ -120,7 +131,7 @@ const contracts = routes
       category: category(pathname),
       evidence: evidence(pathname),
       transport: websocket ? 'websocket' : 'http',
-      methods: websocket ? ['GET-UPGRADE'] : pathname === '/api/labs/stored-xss/messages' ? ['GET', 'POST'] : workshopPost || activeSearch || activeOrder || jwtSession ? ['POST'] : childContext || jwtSeed ? ['GET'] : formRoute ? ['GET', 'POST'] : ['GET', 'HEAD'],
+      methods: websocket ? ['GET-UPGRADE'] : sourceInspectionRoutes.has(pathname) ? (pathname === '/api/forward' ? ['GET', 'HEAD', 'POST', 'OPTIONS'] : ['GET', 'HEAD', 'POST']) : pathname === '/api/labs/stored-xss/messages' ? ['GET', 'POST'] : workshopPost || activeSearch || activeOrder || jwtSession ? ['POST'] : childContext || jwtSeed ? ['GET'] : formRoute ? ['GET', 'POST'] : ['GET', 'HEAD'],
       runtime: {
         kind: 'route-aware-server',
         protocol: activeSearch || pathname === '/passive/cases/headers/powered-by.html' || pathname === '/passive/cases/headers/secure-control.html' ? 'https' : activeOrder || childContext || jwtSession || jwtSeed ? 'http' : 'http-or-https',

@@ -51,14 +51,18 @@ function sourceExpression(label) {
 }
 
 function defaultValue(entry) {
-  const family = `${entry.sourcePath} ${entry.label}`.toLowerCase()
+  const family = `${entry.sourcePath} ${entry.anchor} ${entry.label}`.toLowerCase()
+  if (['exec-command-insert-html', 'jquery-html', 'insert-adjacent-html', 'document-write', 'append-contextual-fragment', 'inner-html'].includes(entry.operationKind)) return "<strong data-ptk-evidence='atomic'>PTK atomic evidence</strong>"
+  if (entry.operationKind === 'json-to-eval') return JSON.stringify({ name: "document.querySelector('#output').textContent='PTK atomic evidence'" })
+  if (entry.operationKind === 'script-src-assignment') return './case-script.js'
+  if (entry.operationKind === 'service-worker-register') return './service-worker.js'
   if (/eval|function_constructor|javascript_injection/.test(family)) return `document.querySelector('#output').textContent='PTK atomic evidence'`
   if (/open_redirect|link_manipulation|xhr-open|script|service_worker/.test(family)) return '#ptk-atomic-evidence'
   if (/dom_selector|web_message.*selector|message.*selector/.test(family)) return '#output'
   if (/cookie\.html/.test(family)) return 'ptk_atomic_source=PTK-evidence; SameSite=Strict'
   if (/prototype_pollution|client_injection/.test(family)) return '{"name":"PTK evidence","__proto__":{"ptk":true}}'
   if (/jwt_client_misuse/.test(family)) return 'eyJhbGciOiJub25lIn0.eyJyb2xlIjoiYWRtaW4ifQ.'
-  return `<strong data-ptk-evidence='atomic'>PTK atomic evidence</strong>`
+  return "<strong data-ptk-evidence='atomic'>PTK atomic evidence</strong>"
 }
 
 function operationKind(sourcePath, label) {
@@ -136,21 +140,22 @@ function vulnerableOperation(sourcePath, label) {
   if (family.includes('ajax_request_header')) {
     if (family.includes('copy-cookie') || family.includes('setrequestheader')) return `const request = new XMLHttpRequest();\nrequest.open('GET', location.pathname);\nrequest.setRequestHeader('X-Playground-Value', ${source});\nevidence.textContent = 'Request header prepared';`
     if (family.includes('xhr-open')) return `const request = new XMLHttpRequest();\nrequest.open('GET', ${source});\nevidence.textContent = 'Request URL prepared';`
-    if (family.includes('global-eval')) return `eval(${source});\nevidence.textContent = 'Value evaluated';`
+    if (family.includes('global-eval')) return `$.globalEval(${source});\nevidence.textContent = 'Value evaluated';`
     return `window.addEventListener('message', (event) => { output.innerHTML = String(event.data); }, { once: true });\nwindow.postMessage(${source}, location.origin);\nevidence.textContent = 'Message flow triggered';`
   }
   if (family.includes('append_child')) return `const range = document.createRange();\nconst fragment = range.createContextualFragment(${source});\noutput.appendChild(fragment);\nevidence.textContent = 'Fragment appended';`
   if (family.includes('document_write')) return `const preview = document.querySelector('#preview').contentWindow.document;\npreview.open();\npreview.write(${source});\npreview.close();\nevidence.textContent = 'Document stream written';`
   if (family.includes('insert_adjacent_html')) return `output.insertAdjacentHTML('beforeend', ${source});\nevidence.textContent = 'Markup inserted';`
-  if (family.includes('inner_html') || family.includes('client_template_injection')) return `output.innerHTML = ${source};\nevidence.textContent = 'Value rendered as HTML';`
+  if (family.includes('client_template_injection')) return `const render = _.template(${source});\noutput.innerHTML = render({ name: 'PTK atomic evidence' });\nevidence.textContent = 'Untrusted template compiled and rendered';`
+  if (family.includes('inner_html')) return `output.innerHTML = ${source};\nevidence.textContent = 'Value rendered as HTML';`
   if (family.includes('function_constructor')) return `const operation = new Function(${source});\noperation();\nevidence.textContent = 'Function constructed';`
   if (family.includes('/eval.html') || family.includes('javascript_injection_taint')) {
     if (family.includes('settimeout') || family.includes('timer')) return `setTimeout(${source}, 0);\nevidence.textContent = 'String timer scheduled';`
-    if (family.includes('script-text') || family.includes('inline script')) return `const script = document.createElement('script');\nscript.text = ${source};\ndocument.body.appendChild(script);\nevidence.textContent = 'Script text appended';`
-    if (family.includes('execscript')) return `if (typeof window.execScript === 'function') window.execScript(${source}); else eval(${source});\nevidence.textContent = 'Legacy execution boundary reached';`
-    if (family.includes('jquery')) return `output.innerHTML = ${source};\nevidence.textContent = 'HTML helper boundary reached';`
-    if (family.includes('execcommand')) return `output.focus();\ndocument.execCommand('insertHTML', false, ${source});\nevidence.textContent = 'insertHTML command reached';`
-    if (family.includes('crmf')) return `if (typeof crypto.generateCRMFRequest === 'function') crypto.generateCRMFRequest(${source}); else throw new Error('CRMF API unavailable');\nevidence.textContent = 'CRMF generation boundary reached';`
+    if (operationKind(sourcePath, label) === 'script-text') return `const script = document.createElement('script');\nscript.text = ${source};\ndocument.body.appendChild(script);\nevidence.textContent = 'Script text appended';`
+    if (family.includes('execscript')) return `if (typeof window.execScript === 'function') window.execScript(${source}); else { evidence.dataset.state = 'unsupported'; evidence.textContent = 'Static inspection only: the historical execScript API is unavailable in this browser'; return; }\nevidence.textContent = 'Legacy execution boundary reached';`
+    if (family.includes('jquery')) return `$(output).html(${source});\nevidence.textContent = 'HTML helper boundary reached';`
+    if (family.includes('execcommand')) return `output.contentEditable = 'true';\noutput.focus();\ndocument.execCommand('insertHTML', false, ${source});\nevidence.textContent = 'insertHTML command reached';`
+    if (family.includes('crmf')) return `if (typeof crypto.generateCRMFRequest === 'function') crypto.generateCRMFRequest(${source}); else { evidence.dataset.state = 'unsupported'; evidence.textContent = 'Static inspection only: the historical CRMF API is unavailable in this browser'; return; }\nevidence.textContent = 'CRMF generation boundary reached';`
     if (family.includes('inserthtml') || family.includes('fragment')) return `output.insertAdjacentHTML('beforeend', ${source});\nevidence.textContent = 'HTML fragment inserted';`
     return `eval(${source});\nevidence.textContent = 'Value evaluated';`
   }
@@ -159,7 +164,7 @@ function vulnerableOperation(sourcePath, label) {
   if (family.includes('link_manipulation')) return `document.querySelector('#case-link').href = ${source};\nevidence.textContent = 'Link target updated';`
   if (family.includes('dom_selector')) return `document.querySelector(${source});\nevidence.textContent = 'Selector evaluated';`
   if (family.includes('prototype_pollution')) return `const parsed = JSON.parse(${source});\nObject.assign({}, parsed);\nevidence.textContent = 'Imported object merged';`
-  if (family.includes('service_worker')) return `navigator.serviceWorker.register(${source});\nevidence.textContent = 'Registration attempted';`
+  if (family.includes('service_worker')) return `await navigator.serviceWorker.register(${source});\nevidence.textContent = 'Service worker registered';`
   if (family.includes('storage_security')) return `localStorage.setItem('ptkAtomicToken', ${source});\nevidence.textContent = 'Value persisted';`
   if (family.includes('jwt_client_misuse')) return `const payload = JSON.parse(atob(${source}.split('.')[1]));\noutput.textContent = payload.role || 'No role';\nevidence.textContent = 'Unsigned client claim trusted';`
   if (family.includes('client_injection')) {
@@ -188,12 +193,12 @@ function repairedOperation(sourcePath, label) {
   if (family.includes('dom_selector')) return `const allowed = new Set(['#output', '#evidence']);\nconst selector = allowed.has(${source}) ? ${source} : '#output';\ndocument.querySelector(selector);\nevidence.textContent = 'Allow-listed selector used';`
   if (family.includes('cookie.html')) return `document.cookie = 'ptk_atomic_value=' + encodeURIComponent(${source}) + '; SameSite=Strict';\nevidence.textContent = 'Cookie value encoded';`
   if (family.includes('prototype_pollution')) return `const parsed = JSON.parse(${source});\nconst result = Object.create(null);\nfor (const key of Object.keys(parsed)) if (key !== '__proto__' && key !== 'constructor' && key !== 'prototype') result[key] = parsed[key];\nevidence.textContent = 'Dangerous object keys rejected';`
-  if (family.includes('service_worker')) return `const allowedScript = './service-worker.js';\nif (${source} === allowedScript) navigator.serviceWorker.register(allowedScript);\nevidence.textContent = 'Constant service-worker path enforced';`
+  if (family.includes('service_worker')) return `const allowedScript = './service-worker.js';\nif (${source} === allowedScript) await navigator.serviceWorker.register(allowedScript);\nevidence.textContent = 'Constant service-worker path enforced';`
   if (family.includes('storage_security')) return `const ephemeralValue = ${source};\nsessionStorage.removeItem('ptkAtomicToken');\noutput.textContent = ephemeralValue;\nevidence.textContent = 'Sensitive value not persisted';`
   if (family.includes('jwt_client_misuse')) return `const token = ${source};\noutput.textContent = token ? 'Token present; authorization remains server-side' : 'No token';\nevidence.textContent = 'Client claim not trusted';`
   if (family.includes('ajax_request_header') || family.includes('client_injection')) return `output.textContent = ${source};\nevidence.textContent = 'Value kept as data';`
   if (family.includes('function_constructor') || family.includes('/eval.html') || family.includes('javascript_injection_taint')) return `output.textContent = ${source};\nevidence.textContent = 'Value displayed without execution';`
-  if (family.includes('document_write')) return `const preview = document.querySelector('#preview').contentWindow.document;\npreview.open();\nconst node = preview.createElement('p');\nnode.textContent = ${source};\npreview.body.appendChild(node);\npreview.close();\nevidence.textContent = 'Document content written as text';`
+  if (family.includes('document_write')) return `const preview = document.querySelector('#preview').contentWindow.document;\nconst node = preview.createElement('p');\nnode.textContent = ${source};\npreview.body.replaceChildren(node);\nevidence.textContent = 'Document content written as text';`
   if (family.includes('web_message') || family.includes('message-listener')) return `window.addEventListener('message', (event) => {\n  if (event.origin !== location.origin || typeof event.data !== 'string') return;\n  output.textContent = event.data;\n  evidence.textContent = 'Validated message displayed as text';\n}, { once: true });\nwindow.postMessage(${source}, location.origin);`
   if (family.includes('dom_data_manipulation') && family.includes('style')) return `output.className = ${source} === 'highlight' ? 'highlight' : '';\nevidence.textContent = 'Known style selected';`
   return `output.textContent = ${source};\nevidence.textContent = 'Value displayed as text';`
@@ -210,7 +215,7 @@ const trigger = document.querySelector('#run-case')
 
 input.value = ${jsText(defaultValue(entry))}
 
-trigger.addEventListener('click', () => {
+trigger.addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
@@ -225,13 +230,15 @@ trigger.addEventListener('click', () => {
 }
 
 function rootRoute(relativePath) {
-  return `../../../../../${String(relativePath).replace(/^\.\//, '')}`
+  return `../../../../../${String(relativePath).replace(/^(?:\.\/|\/)/, '')}`
 }
 
 function supportRequirements(entry) {
   return {
     link: ['link-href-assignment', 'xhr-open-url'].includes(entry.operationKind),
-    preview: entry.operationKind === 'document-write'
+    preview: entry.operationKind === 'document-write',
+    jquery: ['global-eval', 'jquery-html'].includes(entry.operationKind),
+    underscore: entry.sourcePath.includes('client_template_injection')
   }
 }
 
@@ -249,6 +256,10 @@ function pageFor(entry, variant) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${htmlText(title)} · OWASP PTK Playground</title>
   <link rel="stylesheet" href="../../../../../assets/css/playground.css">
+${support.jquery ? '<script src="../../../../../assets/vendor/jquery/jquery-3.7.1.min.js"></script>' : ''}
+${support.underscore ? '<script src="../../../../../assets/vendor/underscore/underscore-1.13.6.min.js"></script>' : ''}
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../../../../../assets/icons/playground.svg">
 </head>
 <body class="target-page engine-page engine-page--sast">
   <a class="skip-link" href="#workbench">Skip to case</a>
@@ -268,7 +279,7 @@ function pageFor(entry, variant) {
       </div>
       <div class="atomic-hero__actions">
         <a class="button" href="${counterpartRoute}">${counterpartLabel}</a>
-        <a class="button button--secondary" href="${rootRoute(entry.sourceRoute)}">Open Advanced source</a>
+        <a class="button button--secondary" href="${rootRoute(entry.sourceRoute.split('#')[0])}">Open Advanced source</a>
       </div>
     </section>
 
@@ -283,7 +294,7 @@ function pageFor(entry, variant) {
         <div class="atomic-panel__heading"><div><p class="eyebrow">Prepared flow</p><h2>Input and action</h2></div><span class="atomic-panel__step">01</span></div>
         <label class="atomic-field-label" for="case-input">Harmless test value</label>
         <textarea class="atomic-input" id="case-input" rows="4" spellcheck="false"></textarea>
-        <p class="atomic-help">The value is intentionally visible and editable. It demonstrates the data flow without using a destructive payload.</p>
+        <p class="atomic-help">The value is intentionally visible and editable. It demonstrates the data flow without using a destructive payload.${['exec-script', 'crmf-request'].includes(entry.operationKind) ? ' This historical API may be unavailable in current browsers; inspect the delivered source when execution is unsupported.' : ''}</p>
         <div class="atomic-action-row">
           <button class="button" id="run-case" type="button">Run focused case</button>
           <a class="button button--secondary" id="case-link" href="#output"${support.link ? '' : ' hidden'}>Open prepared link</a>
@@ -362,6 +373,11 @@ for (const entry of sourceEntries) {
   write(`${entry.directory}/review/case.js`, scriptFor(entry, 'review'))
   write(`${entry.directory}/fixed/index.html`, pageFor(entry, 'fixed'))
   write(`${entry.directory}/fixed/case.js`, scriptFor(entry, 'fixed'))
+  if (entry.operationKind === 'script-src-assignment' || entry.operationKind === 'service-worker-register') {
+    const name = entry.operationKind === 'service-worker-register' ? 'service-worker.js' : 'case-script.js'
+    const body = name === 'service-worker.js' ? "self.addEventListener('install', () => self.skipWaiting());\n" : "document.querySelector('#output').textContent = 'PTK atomic evidence';\n"
+    for (const variant of ['review', 'fixed']) write(`${entry.directory}/${variant}/${name}`, body)
+  }
 }
 
 const document = {

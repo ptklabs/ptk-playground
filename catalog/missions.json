@@ -6,7 +6,7 @@
       "id": "support-widget",
       "title": "Third-Party Support Widget",
       "summary": "Review a browser support feature that combines cross-window messaging, DOM rendering and a loaded client dependency.",
-      "story": "A support widget receives browser messages and displays replies inside an authenticated application page. Compare the deployed behavior with a repaired implementation.",
+      "story": "A support widget receives browser messages and displays replies inside an application page. Compare the deployed behavior with a repaired implementation.",
       "category": "Browser trust boundaries",
       "engines": ["SCA", "SAST", "IAST"],
       "modes": ["campaign", "explorer", "demo", "scanner"],

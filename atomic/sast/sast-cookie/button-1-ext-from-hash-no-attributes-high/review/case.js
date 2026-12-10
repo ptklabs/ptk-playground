@@ -5,7 +5,7 @@ const trigger = document.querySelector('#run-case')
 
 input.value = "ptk_atomic_source=PTK-evidence; SameSite=Strict"
 
-trigger.addEventListener('click', () => {
+trigger.addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {

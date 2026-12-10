@@ -26,6 +26,8 @@
       text-decoration: underline;
     }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -41,7 +43,7 @@
 
   <div class="card">
     <button id="btn-clipboard">navigator.clipboard.writeText(payload)</button>
-    <p class="note">If the call is rejected (permissions), the IAST hook still observes the attempt.</p>
+    <p class="note">Use a focused secure tab and permit clipboard access when prompted. Permission rejection is reported separately from a successful write.</p><p id="clipboard-status" role="status"></p>
   </div>
 
   <script>
@@ -68,14 +70,14 @@
 
     document.getElementById('btn-clipboard').onclick = async () => {
       if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
-        alert('navigator.clipboard.writeText is unavailable in this context.');
+        document.getElementById('clipboard-status').textContent = 'Static inspection only: Clipboard API unavailable in this context.';
         return;
       }
       try {
         await navigator.clipboard.writeText(field.value);
-        alert('Clipboard write attempted.');
+        document.getElementById('clipboard-status').textContent = 'Clipboard text written successfully.';
       } catch (err) {
-        console.warn('Clipboard write rejected (expected in some contexts):', err);
+        document.getElementById('clipboard-status').textContent = err.name === 'NotAllowedError' ? 'Clipboard permission required: focus this secure tab and allow clipboard access.' : 'Clipboard failed: ' + err.message;
       }
     };
   </script>

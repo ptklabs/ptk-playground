@@ -13,6 +13,8 @@
     .note { color: #94a3b8; font-size: 0.9rem; }
     .back-link { display:inline-block; margin-bottom:12px; color:#93c5fd; text-decoration:none; font-weight:600; }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -40,6 +42,10 @@
   <script>
     const endpointField = document.getElementById('endpoint');
     const status = document.getElementById('status');
+    const localSocket = new URL('/passive/realtime/ws', location.href);
+    localSocket.hostname = location.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+    localSocket.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    endpointField.value = localSocket.href;
     let lastMessage = null;
     function currentUrl() {
       const selected = document.getElementById('sourceType').value;
@@ -74,7 +80,8 @@
     document.getElementById('btn-open').onclick = () => {
       try {
         const ws = new WebSocket(currentUrl());
-        ws.addEventListener('error', () => {});
+        ws.addEventListener('open', () => { status.textContent = 'Opened local cross-origin WebSocket: ' + ws.url; });
+        ws.addEventListener('error', () => { status.textContent = 'WebSocket failed: check the prepared local server.'; });
         setTimeout(() => { try { ws.close(); } catch (_) {} }, 800);
       } catch (err) {
         console.warn('WebSocket construction failed', err);

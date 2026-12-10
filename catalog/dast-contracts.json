@@ -2,10 +2,10 @@
   "schema": "owasp-ptk-playground-dast-contracts/v1",
   "version": 1,
   "summary": {
-    "runtimeRoutes": 304,
+    "runtimeRoutes": 325,
     "securityTargets": 67,
     "controls": 13,
-    "infrastructureRoutes": 237
+    "infrastructureRoutes": 258
   },
   "contracts": [
     {
@@ -188,6 +188,139 @@
       "methods": [
         "GET",
         "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.api-ada91241",
+      "route": "/api",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD",
+        "POST"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.api-data-4498e7ac",
+      "route": "/api/data",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD",
+        "POST"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.api-echo-4964b358",
+      "route": "/api/echo",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD",
+        "POST"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.api-forward-b155952f",
+      "route": "/api/forward",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD",
+        "POST",
+        "OPTIONS"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.api-hash-97eeabc3",
+      "route": "/api/hash",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD",
+        "POST"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.api-health-1533da9c",
+      "route": "/api/health",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD",
+        "POST"
       ],
       "runtime": {
         "kind": "route-aware-server",
@@ -489,6 +622,72 @@
       ]
     },
     {
+      "id": "dast.route.api-log-3ea5f2a9",
+      "route": "/api/log",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD",
+        "POST"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.api-message-bb348004",
+      "route": "/api/message",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD",
+        "POST"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.api-safe-1d2f36cd",
+      "route": "/api/safe",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD",
+        "POST"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
       "id": "dast.route.apple-app-site-association-28f701a1",
       "route": "/apple-app-site-association",
       "role": "infrastructure",
@@ -512,6 +711,48 @@
     {
       "id": "dast.route.assets-css-playground-css-97cf84be",
       "route": "/assets/css/playground.css",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.assets-icons-playground-32-png-0c00440f",
+      "route": "/assets/icons/playground-32.png",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.assets-icons-playground-svg-e313c70b",
+      "route": "/assets/icons/playground.svg",
       "role": "infrastructure",
       "disposition": "runtime-support",
       "category": "Known deployment resource",
@@ -657,6 +898,27 @@
       ]
     },
     {
+      "id": "dast.route.assets-js-labs-app-js-532f2633",
+      "route": "/assets/js/labs-app.js",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "response-resource",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
       "id": "dast.route.assets-js-playground-js-a27fac33",
       "route": "/assets/js/playground.js",
       "role": "infrastructure",
@@ -720,6 +982,27 @@
       ]
     },
     {
+      "id": "dast.route.assets-vendor-dompurify-dompurify-3-4-17-min-js-f963b03a",
+      "route": "/assets/vendor/dompurify/dompurify-3.4.17.min.js",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "response-resource",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
       "id": "dast.route.assets-vendor-jquery-jquery-3-4-1-min-js-4f054798",
       "route": "/assets/vendor/jquery/jquery-3.4.1.min.js",
       "role": "infrastructure",
@@ -743,6 +1026,27 @@
     {
       "id": "dast.route.assets-vendor-jquery-jquery-3-7-1-min-js-5d1b672e",
       "route": "/assets/vendor/jquery/jquery-3.7.1.min.js",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "response-resource",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.assets-vendor-underscore-underscore-1-13-6-min-js-8dbd7a42",
+      "route": "/assets/vendor/underscore/underscore-1.13.6.min.js",
       "role": "infrastructure",
       "disposition": "runtime-support",
       "category": "Known deployment resource",
@@ -1840,6 +2144,48 @@
       ]
     },
     {
+      "id": "dast.route.catalog-lab-guides-json-2ac932c0",
+      "route": "/catalog/lab-guides.json",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "response-resource",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.catalog-lab-tracks-json-7b262751",
+      "route": "/catalog/lab-tracks.json",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "response-resource",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
       "id": "dast.route.catalog-legacy-routes-json-05650ec0",
       "route": "/catalog/legacy-routes.json",
       "role": "infrastructure",
@@ -2113,6 +2459,27 @@
       },
       "owners": [
         "file.explore-index-7f753ae309",
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.favicon-ico-a40fba66",
+      "route": "/favicon.ico",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
         "passive/server.mjs"
       ]
     },
@@ -3254,6 +3621,28 @@
       ]
     },
     {
+      "id": "dast.route.passive-deserialization-indicator-html-e782b0a0",
+      "route": "/passive/deserialization_indicator.html",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Sensitive data and input surface",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "file.passive-deserialization-indicator-242b1e6b07",
+        "passive/server.mjs"
+      ]
+    },
+    {
       "id": "dast.route.passive-downloads-report-csv-769fe967",
       "route": "/passive/downloads/report.csv",
       "role": "assertion",
@@ -3271,6 +3660,28 @@
         "loopbackOnly": true
       },
       "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.passive-file-transfer-surface-html-c5f0508f",
+      "route": "/passive/file_transfer_surface.html",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "file.passive-file-transfer-surface-24ec8d11ca",
         "passive/server.mjs"
       ]
     },
@@ -3764,6 +4175,28 @@
       ]
     },
     {
+      "id": "dast.route.passive-sourcemap-debug-html-63be2004",
+      "route": "/passive/sourcemap_debug.html",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Debug and client disclosure",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "file.passive-sourcemap-debug-eb64e5c6e4",
+        "passive/server.mjs"
+      ]
+    },
+    {
       "id": "dast.route.passive-swagger-ui-index-html-f4e5d4c2",
       "route": "/passive/swagger-ui/index.html",
       "role": "assertion",
@@ -3782,6 +4215,28 @@
       },
       "owners": [
         "passive.passive-swagger-ui-index",
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.passive-token-param-surfaces-html-9503b761",
+      "route": "/passive/token_param_surfaces.html",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Sensitive data and input surface",
+      "evidence": "browser-response",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "file.passive-token-param-surfaces-12112237dd",
         "passive/server.mjs"
       ]
     },

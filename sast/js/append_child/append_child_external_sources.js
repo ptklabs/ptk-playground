@@ -65,3 +65,15 @@ extAppendChildFromSessionStorage = function () {
     console.error("[append_child_external_sources] sessionStorage error", err);
   }
 };
+
+function extAppendChildTemplate() { renderAppendChild('external-appendchild-target', '<section>' + window.name + '</section>'); }
+function extAppendChildWrapper() { renderAppendChild('external-appendchild-target', getCookieValue('payload')); }
+function extAppendChildDecode() { renderAppendChild('external-appendchild-target', decodeHash()); }
+function extAppendChildSafe(fieldId) { const span = document.createElement('span'); span.textContent = document.getElementById(fieldId)?.value || ''; (document.getElementById('external-appendchild-target') || document.body).appendChild(span); }
+
+document.addEventListener('click', function (event) {
+  var button = event.target.closest('.ext-appendchild-field-button');
+  if (!button) return;
+  var field = document.getElementById(button.dataset.field);
+  if (field) appendChildSink(field.value, button.dataset.target);
+});

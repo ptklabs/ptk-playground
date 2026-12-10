@@ -1,1 +1,24 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Access Control Lab · PTK Playground</title><link rel="stylesheet" href="../../assets/css/playground.css"></head><body><main class="page-shell"><p class="eyebrow">Lab / Access control</p><h1>Authenticated object authorization</h1><p>These cases use synthetic Alice and Bob sessions in isolated browser contexts. They claim manual PTK request/response proof, not automatic BOLA findings.</p><div class="entry-grid"><article class="entry-card"><h2>IDOR: read</h2><p>Alice requests Bob’s order. The repaired endpoint enforces ownership.</p><a class="button" href="../idor-read/">Open repeatable lab</a></article><article class="entry-card"><h2>IDOR: update</h2><p>Alice changes Bob’s order note. The repaired endpoint blocks the cross-owner write.</p><a class="button" href="../idor-write/">Open repeatable lab</a></article><article class="entry-card"><h2>GraphQL: order query</h2><p>The same Alice-to-Bob query returns data on the review route and FORBIDDEN on the repaired route.</p><a class="button" href="../graphql-order/">Open repeatable lab</a></article></div><p><a href="../">All labs</a></p></main></body></html>
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Access Control Lab · PTK Playground</title><link rel="stylesheet" href="../../assets/css/playground.css"><script type="module" src="../../assets/js/labs-app.js"></script>  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/playground.svg">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to access-control labs</a>
+<header class="site-header"><div class="site-header__inner">
+  <a class="brand" href="../../"><span class="brand__mark" aria-hidden="true">PTK</span><span>OWASP PTK Playground</span></a>
+  <nav class="site-nav" aria-label="Playground navigation"><a href="../">Labs</a><a href="../../play/">Play</a><a href="../../explore/">Explore</a></nav>
+</div></header>
+<main id="main" class="page-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../">Playground</a><span aria-hidden="true">/</span><a href="../">Labs</a><span aria-hidden="true">/</span><span>Access control</span></nav>
+  <p class="eyebrow">Access-control labs</p><h1>Authenticated object authorization</h1>
+  <p>These cases use synthetic Alice and Bob sessions in isolated browser contexts. They claim manual PTK request/response proof, not automatic BOLA findings.</p>
+  <p data-lab-status aria-live="polite"></p>
+  <div class="lab-groups" data-lab-track-cases="access-control" aria-label="Access-control lab groups"></div>
+  <div class="entry-grid" data-lab-fallback>
+    <article class="entry-card"><h2>IDOR: read</h2><p>Alice requests Bob’s order. The repaired endpoint enforces ownership.</p><a class="button" href="../idor-read/">Open repeatable lab</a></article>
+    <article class="entry-card"><h2>IDOR: update</h2><p>Alice changes Bob’s order note. The repaired endpoint blocks the cross-owner write.</p><a class="button" href="../idor-write/">Open repeatable lab</a></article>
+    <article class="entry-card"><h2>GraphQL: order query</h2><p>The same Alice-to-Bob query returns data on the review route and FORBIDDEN on the repaired route.</p><a class="button" href="../graphql-order/">Open repeatable lab</a></article>
+  </div>
+  <p><a href="../">All labs</a></p>
+</main></body></html>

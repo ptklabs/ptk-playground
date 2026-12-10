@@ -1,0 +1,266 @@
+name: Prepare or publish Playground image
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        options: [candidate, publish]
+        default: candidate
+        description: Candidate performs no registry writes; publish promotes an approved prior run
+      source_sha:
+        type: string
+        required: true
+        description: Exact 40-character source commit (candidate must equal this workflow run commit)
+      version:
+        type: string
+        required: true
+        default: "1.1.0"
+        description: Exact package/image version
+      candidate_run_id:
+        type: string
+        required: false
+        description: Successful candidate run to promote; unused in candidate mode
+      review_sha256:
+        type: string
+        required: false
+        description: SHA256 of release/image-review.json; required for publish
+      dependency_approval:
+        type: string
+        required: true
+        description: Enter CI_DOWNLOADS_REVIEWED only after owner approval of the listed CI downloads
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playground-image-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_VERSION: ${{ inputs.version }}
+  RELEASE_SOURCE_SHA: ${{ inputs.source_sha }}
+  RELEASE_IMAGE: ghcr.io/ptklabs/ptk-playground
+
+jobs:
+  candidate:
+    if: inputs.operation == 'candidate' && github.repository == 'ptklabs/ptk-playground' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22.23.4"
+          package-manager-cache: false
+      - name: Validate owner-selected inputs and native host
+        env:
+          DEPENDENCY_APPROVAL: ${{ inputs.dependency_approval }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          node --input-type=module -e 'import assert from "node:assert/strict";import fs from "node:fs";assert.equal(process.env.DEPENDENCY_APPROVAL,"CI_DOWNLOADS_REVIEWED");assert.match(process.env.RELEASE_SOURCE_SHA,/^[a-f0-9]{40}$/);assert.equal(process.env.GITHUB_SHA,process.env.RELEASE_SOURCE_SHA);assert.match(process.env.RELEASE_VERSION,/^\d+\.\d+\.\d+(?:-rc\.\d+)?$/);const p=JSON.parse(fs.readFileSync("package.json"));assert.equal(p.name,"@ptklabs/ptk-playground");assert.equal(p.version,process.env.RELEASE_VERSION);assert.equal(process.arch,process.env.ARCH==="amd64"?"x64":"arm64")'
+          mkdir -p "$RUNNER_TEMP/image-bundle"
+          echo "BUNDLE=$RUNNER_TEMP/image-bundle" >> "$GITHUB_ENV"
+          echo "CANDIDATE_IMAGE=ptk-playground:candidate-${{ matrix.arch }}-${{ github.run_id }}" >> "$GITHUB_ENV"
+      - name: Install exact approved lockfile and Chromium test assets
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Validate source and production dependencies
+        run: |
+          npm run catalog:check
+          npm test
+          node --test test/image-release.test.mjs
+          npm audit --omit=dev --audit-level=high
+      - name: Build native platform candidate
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          docker build --platform "linux/$ARCH" --tag "$CANDIDATE_IMAGE" --label "org.opencontainers.image.version=$RELEASE_VERSION" --label "org.opencontainers.image.revision=$RELEASE_SOURCE_SHA" .
+      - name: Install the exact approved Trivy CLI in temporary storage
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          case "$ARCH" in
+            amd64) asset=trivy_0.76.2_Linux-64bit.tar.gz; digest=bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf ;;
+            arm64) asset=trivy_0.76.2_Linux-ARM64.tar.gz; digest=ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3 ;;
+            *) exit 1 ;;
+          esac
+          curl --fail --location --silent --show-error "https://github.com/aquasecurity/trivy/releases/download/v0.76.2/$asset" --output "$RUNNER_TEMP/$asset"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/$asset" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/trivy-bin"
+          tar -xzf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP/trivy-bin" trivy
+          "$RUNNER_TEMP/trivy-bin/trivy" --version
+      - name: Scan all advisories and keep raw secret findings private
+        env:
+          TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
+        run: |
+          trivy="$RUNNER_TEMP/trivy-bin/trivy"
+          : > "$RUNNER_TEMP/empty.trivyignore"
+          "$trivy" image --disable-telemetry --scanners vuln --ignorefile "$RUNNER_TEMP/empty.trivyignore" --format json --output "$BUNDLE/cves.json" "$CANDIDATE_IMAGE"
+          "$trivy" image --disable-telemetry --scanners vuln --ignorefile "$RUNNER_TEMP/empty.trivyignore" --format spdx-json --output "$BUNDLE/image.spdx.json" "$CANDIDATE_IMAGE"
+          "$trivy" image --disable-telemetry --scanners secret --ignorefile "$RUNNER_TEMP/empty.trivyignore" --format json --output "$RUNNER_TEMP/private-secret-result.json" "$CANDIDATE_IMAGE"
+      - name: Validate image contents, health, all four visible cases and restart
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: node scripts/ci-image-candidate.mjs "$BUNDLE" "$CANDIDATE_IMAGE" "$ARCH"
+      - name: Sign exact tested image archive provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ env.BUNDLE }}/image.tar.gz
+      - name: Retain exact candidate and review evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: candidate-${{ inputs.version }}-${{ matrix.arch }}
+          path: ${{ env.BUNDLE }}/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  publish:
+    if: inputs.operation == 'publish' && github.repository == 'ptklabs/ptk-playground' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: playground-release
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    outputs:
+      image: ${{ env.RELEASE_IMAGE }}
+      digest: ${{ steps.promote.outputs.digest }}
+      amd64_digest: ${{ steps.promote.outputs.amd64_digest }}
+      arm64_digest: ${{ steps.promote.outputs.arm64_digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22.23.4"
+          package-manager-cache: false
+      - name: Bind candidate run and approved review record
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
+          REVIEW_SHA256: ${{ inputs.review_sha256 }}
+          DEPENDENCY_APPROVAL: ${{ inputs.dependency_approval }}
+        run: node scripts/publish-image.mjs preflight
+      - name: Download immutable tested candidate archives
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          run-id: ${{ inputs.candidate_run_id }}
+          pattern: candidate-${{ inputs.version }}-*
+          path: candidates
+          github-token: ${{ github.token }}
+      - name: Verify archive signatures and exact source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "candidates/candidate-$RELEASE_VERSION-amd64/image.tar.gz" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-image.yml" --source-digest "$RELEASE_SOURCE_SHA" --deny-self-hosted-runners
+          gh attestation verify "candidates/candidate-$RELEASE_VERSION-arm64/image.tar.gz" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-image.yml" --source-digest "$RELEASE_SOURCE_SHA" --deny-self-hosted-runners
+      - name: Add exact owner machine and human offline receipts
+        run: |
+          node scripts/add-release-evidence.mjs
+      - name: Validate exact-image advisory and native/offline review
+        env:
+          CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
+        run: |
+          node scripts/image-release.mjs verify release/image-review.json "candidates/candidate-$RELEASE_VERSION-amd64" "candidates/candidate-$RELEASE_VERSION-arm64" "$RELEASE_SOURCE_SHA" "$RELEASE_VERSION" "$CANDIDATE_RUN_ID"
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Promote tested archives after existing-tag checks
+        id: promote
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
+        run: node scripts/publish-image.mjs publish
+      - name: Attest AMD64 SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.RELEASE_IMAGE }}
+          subject-digest: ${{ steps.promote.outputs.amd64_digest }}
+          sbom-path: candidates/candidate-${{ inputs.version }}-amd64/image.spdx.json
+          push-to-registry: true
+      - name: Attest ARM64 SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.RELEASE_IMAGE }}
+          subject-digest: ${{ steps.promote.outputs.arm64_digest }}
+          sbom-path: candidates/candidate-${{ inputs.version }}-arm64/image.spdx.json
+          push-to-registry: true
+      - name: Attest exact release promotion
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.RELEASE_IMAGE }}
+          subject-digest: ${{ steps.promote.outputs.digest }}
+          predicate-type: https://ptklabs.github.io/ptk-playground/attestations/release-promotion/v1
+          predicate-path: release-promotion.json
+          push-to-registry: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: released-image-card-${{ inputs.version }}
+          path: |
+            release-promotion.json
+            release/image-review.json
+          if-no-files-found: error
+
+  verify-public-pull:
+    needs: publish
+    strategy:
+      max-parallel: 1
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      DOCKER_CONFIG: ${{ runner.temp }}/anonymous-docker
+      PUBLISHED_IMAGE: ${{ needs.publish.outputs.image }}
+      PUBLISHED_DIGEST: ${{ needs.publish.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pull immutable image anonymously on the native architecture
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir -p "$DOCKER_CONFIG"
+          printf '{}\n' > "$DOCKER_CONFIG/config.json"
+          docker pull --platform "linux/$ARCH" "$PUBLISHED_IMAGE@$PUBLISHED_DIGEST"
+          export PTK_PLAYGROUND_IMAGE="$PUBLISHED_IMAGE@$PUBLISHED_DIGEST"
+          docker compose --project-name ptk-playground-public -f compose.attendee.yaml up -d --wait --wait-timeout 90
+          node scripts/container-smoke.mjs
+      - name: Stop public verification container
+        if: always()
+        env:
+          PTK_PLAYGROUND_IMAGE: ${{ needs.publish.outputs.image }}@${{ needs.publish.outputs.digest }}
+        run: docker compose --project-name ptk-playground-public -f compose.attendee.yaml down

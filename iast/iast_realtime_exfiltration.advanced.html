@@ -31,6 +31,8 @@
       text-decoration: underline;
     }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -66,7 +68,8 @@
     <button id="btn-ws">Send via WebSocket</button>
     <button id="btn-ws-closed">Send after WebSocket close</button>
     <button id="btn-rtc">Send via RTCDataChannel</button>
-    <p class="note">WebSocket attempts to send after connect (or immediately on error). RTC uses a loopback peer-connection so the channel reaches "open".</p>
+    <p class="note">WebSocket sends on the local fixture. Closed-send deliberately exercises a rejected operation. RTC sends between two peers in this tab using loopback host candidates and no external ICE service.</p>
+    <p id="channel-status" role="status"></p><pre id="channel-output"></pre>
   </div>
 
   <script>
@@ -146,10 +149,10 @@
     const messageField = document.getElementById('message');
     const endpointField = document.getElementById('endpoint');
     messageField.value = getParam('message') || getHash() || 'account=TAINT&balance=999';
-    endpointField.value = getParam('endpoint') || ('ws://' + location.host + '/ws-echo');
+    endpointField.value = getParam('endpoint') || ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/passive/realtime/ws');
 
     document.getElementById('use-same-host').onclick = () => {
-      endpointField.value = 'ws://' + location.host + '/ws-echo';
+      endpointField.value = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/passive/realtime/ws';
     };
 
     document.getElementById('use-external').onclick = () => {
@@ -203,28 +206,47 @@
     };
 
     async function sendViaRtc(payload) {
-      const local = new RTCPeerConnection();
-      const remote = new RTCPeerConnection();
-      local.onicecandidate = e => e.candidate && remote.addIceCandidate(e.candidate).catch(console.warn);
-      remote.onicecandidate = e => e.candidate && local.addIceCandidate(e.candidate).catch(console.warn);
-      remote.ondatachannel = event => {
-        event.channel.onmessage = () => event.channel.close();
-      };
-      const channel = local.createDataChannel('iast-realtime');
-      channel.onopen = () => {
-        channel.send(payload);
-        setTimeout(() => {
-          channel.close();
-          local.close();
-          remote.close();
-        }, 250);
-      };
-      const offer = await local.createOffer();
-      await local.setLocalDescription(offer);
-      await remote.setRemoteDescription(offer);
-      const answer = await remote.createAnswer();
-      await remote.setLocalDescription(answer);
-      await local.setRemoteDescription(answer);
+      const output = document.getElementById('channel-output');
+      const evidence = document.getElementById('channel-status');
+const sender = new RTCPeerConnection({ iceServers: [] });
+    const receiver = new RTCPeerConnection({ iceServers: [] });
+    const channel = sender.createDataChannel('ptk');
+    const bounded = async (promise, label) => {
+      let timer;
+      try { return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label)), 4000); })]); }
+      finally { clearTimeout(timer); }
+    };
+    const gathered = (peer) => peer.iceGatheringState === 'complete' ? Promise.resolve() : new Promise((resolve) => {
+      const changed = () => { if (peer.iceGatheringState === 'complete') { peer.removeEventListener('icegatheringstatechange', changed); resolve(); } };
+      peer.addEventListener('icegatheringstatechange', changed);
+    });
+    // Both peers live in this tab. Use loopback host candidates and no external ICE service.
+    const localDescription = (description) => ({
+      type: description.type,
+      sdp: description.sdp.split('\r\n').map((line) => {
+        if (!line.startsWith('a=candidate:')) return line;
+        const fields = line.split(' ');
+        if (fields[7] === 'host') fields[4] = '127.0.0.1';
+        return fields.join(' ');
+      }).join('\r\n')
+    });
+    try {
+      const received = new Promise((resolve) => { receiver.ondatachannel = (event) => { event.channel.onmessage = (message) => { output.textContent = String(message.data); resolve(); }; }; });
+      await sender.setLocalDescription(await sender.createOffer());
+      await bounded(gathered(sender), 'Local sender ICE gathering timed out');
+      await receiver.setRemoteDescription(localDescription(sender.localDescription));
+      await receiver.setLocalDescription(await receiver.createAnswer());
+      await bounded(gathered(receiver), 'Local receiver ICE gathering timed out');
+      await sender.setRemoteDescription(localDescription(receiver.localDescription));
+      await bounded(channel.readyState === 'open' ? Promise.resolve() : new Promise((resolve) => { channel.onopen = resolve; }), 'Local RTC channel did not open');
+      channel.send(payload);
+      await bounded(received, 'Local RTC message was not received');
+      evidence.textContent = 'Value sent and received through loopback RTCDataChannel';
+    } finally {
+      channel.close();
+      sender.close();
+      receiver.close();
+    }
     }
 
     document.getElementById('btn-rtc').onclick = () => {
@@ -232,7 +254,7 @@
         alert('RTCPeerConnection not supported in this browser.');
         return;
       }
-      sendViaRtc(messageField.value).catch(err => console.warn('RTC send failed', err));
+      sendViaRtc(messageField.value).catch(err => { document.getElementById('channel-status').textContent = 'RTC failed: ' + err.message; });
     };
 
     renderActiveSources();

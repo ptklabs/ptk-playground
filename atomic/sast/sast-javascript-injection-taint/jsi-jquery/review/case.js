@@ -3,13 +3,13 @@ const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 const trigger = document.querySelector('#run-case')
 
-input.value = "document.querySelector('#output').textContent='PTK atomic evidence'"
+input.value = "<strong data-ptk-evidence='atomic'>PTK atomic evidence</strong>"
 
-trigger.addEventListener('click', () => {
+trigger.addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    output.innerHTML = localStorage.getItem('ptkAtomicSource') || input.value;
+    $(output).html(localStorage.getItem('ptkAtomicSource') || input.value);
     evidence.textContent = 'HTML helper boundary reached';
     evidence.dataset.state = 'complete'
   } catch (error) {

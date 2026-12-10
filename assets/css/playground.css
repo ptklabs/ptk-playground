@@ -512,6 +512,18 @@ a {
   color: var(--warning);
 }
 
+.badge--hosting {
+  border-color: #c8d5e4;
+  background: #edf3fa;
+  color: #243e60;
+}
+
+.hosting-legend {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: 0 0 20px;
+}
+
 .badge--preview {
   border-color: #d3bdf7;
   background: var(--accent-soft);
@@ -1553,6 +1565,18 @@ body[data-engine] .engine-hero::after {
   margin-top: 10px;
 }
 
+body[data-page="home"] .entry-card,
+body[data-page="home"] .evidence-grid > article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+body[data-page="home"] .entry-card > .button,
+body[data-page="home"] .evidence-grid > article > .button {
+  margin-top: auto;
+}
+
 .evidence-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -1717,7 +1741,7 @@ body[data-engine] .engine-hero::after {
 }
 
 .filter-bar--explore {
-  grid-template-columns: minmax(240px, 1.4fr) repeat(3, minmax(150px, 0.7fr));
+  grid-template-columns: minmax(220px, 1.4fr) repeat(4, minmax(130px, 0.7fr));
 }
 
 .target-shell {
@@ -2266,6 +2290,36 @@ body[data-engine] .engine-hero::after {
   display: none !important;
 }
 
+/* Shared card layout: keep navigation actions at the bottom. */
+.entry-card,
+.challenge-card,
+.scanner-target-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.card-actions,
+.entry-card > .button,
+.entry-card > .challenge-card__actions,
+.challenge-card > .challenge-card__actions,
+.scanner-target-card > .objective-actions {
+  margin-top: auto;
+}
+
+.card-actions,
+.entry-card > .challenge-card__actions,
+.challenge-card > .challenge-card__actions,
+.scanner-target-card > .objective-actions {
+  padding-top: 18px;
+}
+
+.entry-card > .button,
+.entry-card > .badge {
+  align-self: flex-start;
+}
+
 @media (max-width: 920px) {
   .hero,
   .mission-hero,
@@ -2491,4 +2545,9 @@ body[data-engine] .engine-hero::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* Long build fingerprints in learner guidance remain readable on small screens. */
+.evidence-hash {
+  overflow-wrap: anywhere;
 }

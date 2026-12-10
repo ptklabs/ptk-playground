@@ -18,6 +18,8 @@
     .back-link { display: inline-block; margin-bottom: 12px; color: #93c5fd; text-decoration: none; font-weight: 600; }
     .back-link:hover { text-decoration: underline; }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -41,7 +43,7 @@
       <button id="btn-mutation">response.htmlFragment → appendChild(fragment)</button>
       <button id="btn-parser">response.html → DOMParser.parseFromString</button>
       <button id="btn-fragment">response.contextualFragment → Range.createContextualFragment</button>
-      <div id="inner-target" class="sink-box" style="margin-top:8px;">(DOM target)</div>
+      <div id="inner-target" class="sink-box" style="margin-top:8px;">(DOM target)</div><iframe id="write-preview" title="document.write result"></iframe>
     </div>
 
     <div>
@@ -102,9 +104,10 @@
 
     document.getElementById('btn-write').onclick = () => {
       const payload = ensurePayload();
-      document.open();
-      document.write(payload.html);
-      document.close();
+      const preview = document.getElementById('write-preview').contentWindow.document;
+      preview.open();
+      preview.write(payload.html);
+      preview.close();
     };
 
     document.getElementById('btn-mutation').onclick = () => {

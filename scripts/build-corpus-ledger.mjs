@@ -21,6 +21,7 @@ const inventoryRoots = [
   'atomic',
   'targets',
   'assets/css',
+  'assets/icons',
   'assets/js',
   'assets/vendor'
 ]
@@ -103,6 +104,9 @@ function classifySource(relativePath) {
   const basename = path.basename(relativePath)
   const isIndex = basename === 'index.html'
 
+  if (relativePath.startsWith('assets/icons/')) {
+    return { role: 'presentation-support', disposition: 'helper-only', reviewStatus: 'reviewed' }
+  }
   if (relativePath.startsWith('assets/vendor/')) {
     return { role: 'dependency', disposition: 'helper-only', reviewStatus: 'reviewed' }
   }
@@ -442,6 +446,11 @@ for (const mission of scanner.missions) {
 const serverSource = read('passive/server.mjs')
 const routeMapBody = serverSource.match(/const routeMap = new Map\(\[([\s\S]*?)\n\]\);/)?.[1] || ''
 for (const match of routeMapBody.matchAll(/\[\s*"(\/[^"?]*)"\s*,/g)) registerRoute(match[1], 'route-aware-runtime', 'passive/server.mjs')
+
+const sourceInspectionBody = serverSource.match(/const sourceInspectionApis = new Set\(\[([^\]]*)\]\);/)?.[1]
+if (serverSource.includes('const sourceInspectionApis') && !sourceInspectionBody) throw new Error('source-inspection API declaration changed; review runtime inventory extraction')
+for (const match of (sourceInspectionBody || '').matchAll(/['"](\/api[^'"]*)['"]/g)) registerRoute(match[1], 'route-aware-runtime', 'passive/server.mjs')
+
 for (const route of [
   '/healthz',
   '/targets/session-bound-order-search/vulnerable/api/search',

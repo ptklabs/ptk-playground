@@ -63,7 +63,15 @@
     document.implementation.createHTMLDocument(payload);
   }
 
+  function loadScriptFromHash() {
+    const value = getLocationHash() || "data:text/javascript,document.body.dataset.ptkScriptLoaded=%22true%22";
+    const script = document.createElement("script");
+    script.src = value;
+    document.head.appendChild(script);
+  }
+
   window.domDataExternal = {
+    loadScriptFromHash,
     rewriteNavigation,
     applyStyles,
     mutateHistory

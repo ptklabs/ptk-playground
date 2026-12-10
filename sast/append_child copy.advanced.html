@@ -9,14 +9,17 @@
   <!-- External scripts -->
   <script src="js/sources.js"></script>
   <script src="js/append_child/append_child_sink.js"></script>
+  <script src="js/append_child/append_child_external_sources.js"></script>
 
 
   <script>
     function setHashPayload() {
-      const payload = "<div class='hash-node'><img src=x onerror=alert('appendChild hash')></div>";
+      const payload = "<div class='hash-node'><img src=data:, onerror=alert('appendChild hash')></div>";
       location.hash = encodeURIComponent(payload);
     }
   </script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 
 <body>
@@ -36,7 +39,7 @@
 
     <div class="controls">
       <a class="btn secondary" href="?payload=%3Cscript%3Ealert('qs')%3C/script%3E">Use query payload</a>
-      <button class="btn secondary" type="button" onclick="setHashPayload()">Set hash payload</button>
+      <button id="button-1-set-hash-payload" class="btn secondary" type="button" onclick="setHashPayload()">Set hash payload</button>
     </div>
 
     <div class="card">
@@ -50,6 +53,18 @@
       </ul>
     </div>
 
+<div class="controls"><button id="prime-append-sources" type="button" onclick="primeAppendSources()">Prime sources</button><p class="meta">Primes query, hash, cookie, browser storage and window.name from the field above. Referrer examples require opening this page from another local page.</p></div>
+<script>
+function primeAppendSources() {
+  const payload = document.getElementById('inline_appendchild_payload').value;
+  const url = new URL(location.href); url.searchParams.set('payload', payload); history.replaceState(null, '', url);
+  document.cookie = 'payload=' + encodeURIComponent(payload) + '; path=/';
+  localStorage.setItem('payload', payload); sessionStorage.setItem('payload', payload); window.name = payload;
+  location.hash = encodeURIComponent(payload);
+  const values = { 'bootstrap-cookie': payload, 'bootstrap-ls': payload, 'bootstrap-ss': payload, 'bootstrap-wn': payload, 'bootstrap-ref': document.referrer || '(empty: open through a local link)' };
+  for (const [id, value] of Object.entries(values)) { const target = document.getElementById(id); if (target) target.textContent = value; }
+}
+</script>
     <!-- Inline scenarios -->
     <h2 class="section-title">Inline scenarios</h2>
     <div class="grid">
@@ -116,7 +131,7 @@ function inlineAppendChildFromField(fieldId, targetId) {
 }</pre>
         <div class="field">
           <input id="inline_appendchild_payload" type="text" value="<div onclick=alert('inline')>Click me</div>" />
-          <button class="btn" type="button" onclick="inlineAppendChildFromField('inline_appendchild_payload', 'inline-appendchild-target')">Append inline field</button>
+          <button id="button-2-append-inline-field" class="btn" type="button" onclick="inlineAppendChildFromField('inline_appendchild_payload', 'inline-appendchild-target')">Append inline field</button>
         </div>
         <script>
           function inlineAppendChildFromField(fieldId, targetId) {
@@ -162,10 +177,10 @@ function inlineAppendChildFromField(fieldId, targetId) {
       <div class="card" data-severity="high">
         <div class="card-meta"><strong>Direct DOM sources</strong></div>
         <div class="controls">
-          <button class="btn" type="button" onclick="extAppendChildFromHash()">EXT: location.hash</button>
-          <button class="btn" type="button" onclick="extAppendChildFromSearch()">EXT: URLSearchParams</button>
-          <button class="btn" type="button" onclick="extAppendChildFromWindowName()">EXT: window.name</button>
-          <button class="btn" type="button" onclick="extAppendChildFromReferrer()">EXT: document.referrer</button>
+          <button id="button-3-ext-location-hash" class="btn" type="button" onclick="extAppendChildFromHash()">EXT: location.hash</button>
+          <button id="button-4-ext-urlsearchparams" class="btn" type="button" onclick="extAppendChildFromSearch()">EXT: URLSearchParams</button>
+          <button id="button-5-ext-window-name" class="btn" type="button" onclick="extAppendChildFromWindowName()">EXT: window.name</button>
+          <button id="button-6-ext-document-referrer" class="btn" type="button" onclick="extAppendChildFromReferrer()">EXT: document.referrer</button>
         </div>
         <div class="render-target" id="external-appendchild-target">External DOM source target</div>
       </div>
@@ -173,9 +188,9 @@ function inlineAppendChildFromField(fieldId, targetId) {
       <div class="card" data-severity="high">
         <div class="card-meta"><strong>Storage &amp; cookies</strong></div>
         <div class="controls">
-          <button class="btn" type="button" onclick="extAppendChildFromCookie()">EXT: document.cookie</button>
-          <button class="btn" type="button" onclick="extAppendChildFromLocalStorage()">EXT: localStorage</button>
-          <button class="btn" type="button" onclick="extAppendChildFromSessionStorage()">EXT: sessionStorage</button>
+          <button id="button-7-ext-document-cookie" class="btn" type="button" onclick="extAppendChildFromCookie()">EXT: document.cookie</button>
+          <button id="button-8-ext-localstorage" class="btn" type="button" onclick="extAppendChildFromLocalStorage()">EXT: localStorage</button>
+          <button id="button-9-ext-sessionstorage" class="btn" type="button" onclick="extAppendChildFromSessionStorage()">EXT: sessionStorage</button>
         </div>
         <div class="render-target" id="external-appendchild-storage">External storage target</div>
       </div>
@@ -183,9 +198,9 @@ function inlineAppendChildFromField(fieldId, targetId) {
       <div class="card" data-severity="medium">
         <div class="card-meta"><strong>Wrappers &amp; builders</strong></div>
         <div class="controls">
-          <button class="btn" type="button" onclick="extAppendChildTemplate()">EXT: template literal</button>
-          <button class="btn" type="button" onclick="extAppendChildWrapper()">EXT: wrapper function</button>
-          <button class="btn" type="button" onclick="extAppendChildDecode()">EXT: decodeURIComponent</button>
+          <button id="button-10-ext-template-literal" class="btn" type="button" onclick="extAppendChildTemplate()">EXT: template literal</button>
+          <button id="button-11-ext-wrapper-function" class="btn" type="button" onclick="extAppendChildWrapper()">EXT: wrapper function</button>
+          <button id="button-12-ext-decodeuricomponent" class="btn" type="button" onclick="extAppendChildDecode()">EXT: decodeURIComponent</button>
         </div>
         <div class="render-target" id="external-appendchild-builders">External builder target</div>
       </div>
@@ -194,7 +209,7 @@ function inlineAppendChildFromField(fieldId, targetId) {
         <div class="card-meta"><strong>Delegated events</strong></div>
         <div class="field">
           <input id="ext_appendchild_input" type="text" value="<div class='delegated'>Delegated append</div>" />
-          <button class="btn ext-appendchild-field-button" type="button" data-target="external-appendchild-target" data-field="ext_appendchild_input">EXT: delegated appendChild</button>
+          <button id="button-13-ext-delegated-appendchild" class="btn ext-appendchild-field-button" type="button" data-target="external-appendchild-target" data-field="ext_appendchild_input">EXT: delegated appendChild</button>
         </div>
       </div>
 
@@ -202,7 +217,7 @@ function inlineAppendChildFromField(fieldId, targetId) {
         <div class="card-meta"><strong>Safe pattern: text node</strong></div>
         <div class="field">
           <input id="ext_safe_appendchild_input" type="text" value="<svg/onload=alert(1)>" />
-          <button class="btn" type="button" onclick="extAppendChildSafe('ext_safe_appendchild_input')">EXT: append Text node</button>
+          <button id="button-14-ext-append-text-node" class="btn" type="button" onclick="extAppendChildSafe('ext_safe_appendchild_input')">EXT: append Text node</button>
         </div>
         <div class="output" id="ext-safe-appendchild-output">Awaiting payload…</div>
       </div>

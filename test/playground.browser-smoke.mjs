@@ -12,6 +12,7 @@ const host = '127.0.0.1'
 const port = 41734
 const baseUrl = `http://${host}:${port}`
 const canonical = JSON.parse(fs.readFileSync(path.join(playgroundRoot, 'catalog/challenges.json'), 'utf8'))
+const missions = JSON.parse(fs.readFileSync(path.join(playgroundRoot, 'catalog/missions.json'), 'utf8')).missions
 
 function contentType(filePath) {
   const extension = path.extname(filePath).toLowerCase()
@@ -52,7 +53,7 @@ async function close(server) {
 test('playground desktop and mobile smoke stays local and renders the focused canaries', async () => {
   const server = createServer()
   await listen(server)
-  const browser = await chromium.launch({ headless: true })
+  const browser = await chromium.launch({ headless: true, chromiumSandbox: true })
   try {
     for (const viewport of [
       { name: 'desktop', width: 1280, height: 800 },
@@ -71,7 +72,7 @@ test('playground desktop and mobile smoke stays local and renders the focused ca
         if (url.origin !== baseUrl) externalRequests.push(request.url())
       })
 
-      for (const pathname of ['/', '/play/', '/explore/', '/campaigns/', '/demo/', '/scanner/', '/campaigns/support-widget/', '/campaigns/on-demand-analytics/', '/campaigns/saved-workspace/', '/campaigns/live-profile-preview/', '/campaigns/transient-route-notice/', '/campaigns/imported-request-preferences/', '/campaigns/history-order-router/', '/campaigns/lazy-route-module/', '/campaigns/same-origin-child-tab/', '/targets/history-order-router/vulnerable/', '/targets/lazy-route-module/vulnerable/', '/targets/same-origin-child-tab/vulnerable/', '/sast/', '/sast/append_child.html', '/sast/dom_clobbering.html', '/iast/', '/iast/iast_dom_clobbering.html', '/passive/', '/atomic/sast/sast-ajax-request-header/arh-setrequestheader/review/']) {
+      for (const pathname of ['/', '/labs/', '/labs/jwt/', '/labs/xss/', '/labs/sql/', '/labs/access-control/', '/labs/browser-context/', '/labs/support-widget/', '/labs/stored-xss/', '/labs/on-demand-analytics/', '/play/', '/explore/', '/campaigns/', '/demo/', '/scanner/', '/campaigns/support-widget/', '/campaigns/on-demand-analytics/', '/campaigns/saved-workspace/', '/campaigns/live-profile-preview/', '/campaigns/transient-route-notice/', '/campaigns/imported-request-preferences/', '/campaigns/history-order-router/', '/campaigns/lazy-route-module/', '/campaigns/same-origin-child-tab/', '/targets/history-order-router/vulnerable/', '/targets/lazy-route-module/vulnerable/', '/targets/same-origin-child-tab/vulnerable/', '/sast/', '/sast/append_child.html', '/sast/dom_clobbering.html', '/iast/', '/iast/iast_dom_clobbering.html', '/passive/', '/atomic/sast/sast-ajax-request-header/arh-setrequestheader/review/']) {
         const response = await page.goto(`${baseUrl}${pathname}`, { waitUntil: 'networkidle' })
         assert.equal(response.status(), 200, `${viewport.name}:${pathname}`)
         assert.equal(await page.locator('main').count(), 1, `${viewport.name}:${pathname} main`)
@@ -100,8 +101,16 @@ test('playground desktop and mobile smoke stays local and renders the focused ca
         )
       }
 
+      await page.goto(baseUrl, { waitUntil: 'networkidle' })
+      assert.equal(await page.locator('.mode-grid .entry-card').count(), 3)
+      assert.equal(
+        await page.locator('.mode-grid').first().evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length),
+        viewport.name === 'desktop' ? 3 : 1,
+        `${viewport.name}: Labs, Play and Explore use equal entry-card columns`
+      )
+
       assert.equal(await page.goto(`${baseUrl}/campaigns/`, { waitUntil: 'networkidle' }).then((response) => response.status()), 200)
-      assert.equal(await page.locator('[data-mission-card]').count(), 15)
+      assert.equal(await page.locator('[data-mission-card]').count(), missions.length)
       assert.equal(await page.locator('[data-product-preview]').count(), 3)
       assert.equal(await page.locator('[data-product-preview][data-preview-status="validated"]').count(), 2)
       assert.equal(await page.locator('[data-product-preview][data-preview-status="in-progress"]').count(), 1)
@@ -113,11 +122,11 @@ test('playground desktop and mobile smoke stays local and renders the focused ca
       await page.goto(`${baseUrl}/play/`, { waitUntil: 'networkidle' })
       assert.equal(await page.locator('[data-challenge-id]').count(), 3)
       assert.equal(await page.getByRole('link', { name: 'Start guided mission' }).count(), 3)
-      assert.equal(await page.locator('[data-playlist-list] .playlist-option').count(), 7)
+      assert.equal(await page.locator('[data-playlist-list] .playlist-option').count(), 8)
       assert.equal(await page.locator('[data-challenge-id="session-bound-order-search"] .challenge-card__preview').count(), 1)
       assert.match(await page.locator('[data-playlist-title]').textContent(), /browser is the source of truth/i)
       await page.goto(`${baseUrl}/play/?playlist=current-browser-missions`, { waitUntil: 'networkidle' })
-      assert.equal(await page.locator('[data-challenge-id]').count(), 15)
+      assert.equal(await page.locator('[data-challenge-id]').count(), missions.length)
       for (const [playlist, expected] of [
         ['static-to-runtime-evidence', 5],
         ['browser-state-and-navigation', 4],

@@ -1,0 +1,34 @@
+{
+  "name": "DOMPurify",
+  "version": "3.4.17",
+  "repository": "https://github.com/cure53/DOMPurify",
+  "tag": "3.4.17",
+  "revision": "a77a3e78b59f72fa4d1c83f22e121ad9cc7d3575",
+  "license": "Apache-2.0 OR MPL-2.0",
+  "files": [
+    {
+      "file": "dompurify-3.4.17.min.js",
+      "upstreamPath": "dist/purify.min.js",
+      "bytes": 29828,
+      "sha256": "cd37898f9782adf54820c413191b5691803f0f137c799d6edcfd38523b4c2c31",
+      "gitBlob": "54a70fe024a729c6ef4a0a5d3557918063d5afad",
+      "url": "https://raw.githubusercontent.com/cure53/DOMPurify/a77a3e78b59f72fa4d1c83f22e121ad9cc7d3575/dist/purify.min.js"
+    },
+    {
+      "file": "LICENSE.txt",
+      "upstreamPath": "LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "gitBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "url": "https://raw.githubusercontent.com/cure53/DOMPurify/a77a3e78b59f72fa4d1c83f22e121ad9cc7d3575/LICENSE"
+    },
+    {
+      "file": "LICENSE-MPL.txt",
+      "upstreamPath": "LICENSE-MPL",
+      "bytes": 16726,
+      "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+      "gitBlob": "14e2f777f6c395e7e04ab4aa306bbcc4b0c1120e",
+      "url": "https://raw.githubusercontent.com/cure53/DOMPurify/a77a3e78b59f72fa4d1c83f22e121ad9cc7d3575/LICENSE-MPL"
+    }
+  ]
+}

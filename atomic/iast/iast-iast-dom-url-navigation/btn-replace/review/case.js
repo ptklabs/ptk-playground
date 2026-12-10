@@ -12,6 +12,6 @@ document.querySelector('#run-case').addEventListener('click', async () => {
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'
-    evidence.textContent = 'Operation reached the browser boundary: ' + error.name
+    evidence.textContent = 'Operation failed: ' + error.name + ': ' + error.message
   }
 })

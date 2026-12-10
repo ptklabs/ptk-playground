@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./css/style.css" type="text/css" />
 
   <script src="js/sources.js"></script>
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="../assets/vendor/jquery/jquery-3.7.1.min.js"></script>
   <script src="js/summary.js"></script>
   <script>
     function seedJavascriptInjectionPayloads() {
@@ -42,6 +42,8 @@
       updateSummary();
     });
   </script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 
 <body>
@@ -112,6 +114,7 @@ runTimerFromHash();</pre>
       </div>
 
       <div class="card" data-rule="taint" data-severity="high" id="jsi-execscript">
+        <p id="jsi-execscript-status" role="status"></p>
         <div class="card-meta"><strong>JSI-H2 (High): Input/sessionStorage → <code>window.execScript</code></strong></div>
         <pre>// inline-script[#2]
 function runExecScriptSink() {
@@ -119,6 +122,11 @@ function runExecScriptSink() {
   var stored = sessionStorage.getItem('jsiExecScriptPayload');
   var payload = (field && field.value) || stored || '';
   if (!payload) return;
+  if (typeof window.execScript !== 'function' && typeof execScript !== 'function') {
+    var status = document.getElementById('jsi-execscript-status');
+    if (status) status.textContent = 'Static inspection only: execScript is unavailable in this browser.';
+    return;
+  }
   if (window.execScript) {
     window.execScript(payload);
   } else if (typeof execScript === 'function') {
@@ -139,6 +147,11 @@ runExecScriptSink();</pre>
             var stored = sessionStorage.getItem('jsiExecScriptPayload');
             var payload = (field && field.value) || stored || '';
             if (!payload) return;
+            if (typeof window.execScript !== 'function' && typeof execScript !== 'function') {
+              var status = document.getElementById('jsi-execscript-status');
+              if (status) status.textContent = 'Static inspection only: execScript is unavailable in this browser.';
+              return;
+            }
             if (window.execScript) {
               window.execScript(payload);
             } else if (typeof execScript === 'function') {
@@ -209,7 +222,7 @@ function execCommandFromHash() {
 execCommandFromHash();</pre>
         <div class="field">
           <label for="jsi-execcommand-input">HTML payload</label>
-          <input id="jsi-execcommand-input" type="text" value="&lt;img src=x onerror=console.log('execCommand')&gt;" />
+          <input id="jsi-execcommand-input" type="text" value="&lt;img src=data:, onerror=console.log('execCommand')&gt;" />
         </div>
         <div class="output" id="jsi-execcommand-target" contenteditable="true">Rich text target (focus here first)</div>
         <div class="controls">

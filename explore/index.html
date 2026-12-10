@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="../assets/css/playground.css">
   <script type="module" src="../assets/js/playground.js"></script>
   <script type="module" src="../assets/js/catalogue-app.js"></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body data-page="explore">
   <a class="skip-link" href="#main">Skip to catalogue</a>
@@ -16,6 +18,7 @@
     <div class="site-header__inner">
       <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">PTK</span><span>OWASP PTK Playground</span></a>
       <nav class="site-nav" aria-label="Playground navigation">
+        <a href="../labs/">Labs</a>
         <a href="../play/">Play</a>
         <a href="./" aria-current="page">Explore</a>
       </nav>
@@ -50,14 +53,16 @@
           <div class="field"><label for="explore-search">Search</label><input id="explore-search" data-explore-search type="search" placeholder="DOM XSS, messages, storage, headers…"></div>
           <div class="field"><label for="explore-engine">Engine</label><select id="explore-engine" data-explore-engine><option value="">All engines</option><option value="DAST">DAST</option><option value="SAST">SAST</option><option value="IAST">IAST</option><option value="SCA">SCA</option></select></div>
           <div class="field"><label for="explore-kind">Format</label><select id="explore-kind" data-explore-kind><option value="">All formats</option><option value="atomic-challenge">Paired challenge</option><option value="atomic-observation">Focused observation</option><option value="advanced-lab">Advanced lab</option></select></div>
+          <div class="field"><label for="explore-hosting">Runs on</label><select id="explore-hosting" data-explore-hosting><option value="">All environments</option><option value="static">Static</option><option value="local-server">Local server</option></select></div>
           <div class="field"><label for="explore-status">Readiness</label><select id="explore-status" data-explore-status><option value="">All readiness</option><option value="paired">Has repaired control</option><option value="automation">Automation suitable</option><option value="compatibility">Compatibility labs</option></select></div>
         </div>
+        <p class="hosting-legend"><strong>Static:</strong> GitHub Pages or local hosting. <strong>Local server:</strong> Docker or Node required. Browser API requirements still apply.</p>
         <div class="challenge-grid" data-explore-results aria-live="polite"><p class="empty-state">Loading complete corpus…</p></div>
         <div class="catalogue-more"><button class="button button--secondary" type="button" data-explore-more hidden>Show more</button></div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer"><div class="site-footer__inner"><p>Full-corpus catalogue · focused targets and preserved compatibility labs.</p><nav aria-label="Project links"><a href="../">Playground home</a><a href="../play/">Play a guided path</a><a href="https://github.com/ptklabs/ptk-playground#run-the-complete-local-demo-with-docker">Run locally</a><a href="https://owasp.org/www-project-penetration-testing-kit/">OWASP PTK</a><a href="https://github.com/ptklabs/ptk-playground">Source</a></nav></div></footer>
+  <footer class="site-footer"><div class="site-footer__inner"><p>Full-corpus catalogue · focused targets and preserved compatibility labs.</p><nav aria-label="Project links"><a href="../">Playground home</a><a href="../labs/">Labs</a><a href="../play/">Play a guided path</a><a href="https://github.com/ptklabs/ptk-playground#run-the-complete-local-demo-with-docker">Run locally</a><a href="https://owasp.org/www-project-penetration-testing-kit/">OWASP PTK</a><a href="https://github.com/ptklabs/ptk-playground">Source</a></nav></div></footer>
 </body>
 </html>

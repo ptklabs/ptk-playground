@@ -175,6 +175,8 @@
       text-decoration: underline;
     }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 
 <body>
@@ -213,9 +215,9 @@
       <h2>Manual payloads</h2>
       <p class="note">Enter any HTML/JS payload and push it through various sinks. Actions below will also stash the
         payload inside cookies and storage to exercise the agent’s source tracking.</p>
-      <textarea id="payload" placeholder="<img src=x onerror=alert(document.domain)>"></textarea>
+      <textarea id="payload" placeholder="<img src=data:, onerror=alert(document.domain)>"></textarea>
       <div class="examples" style="margin:12px 0;">
-        <button type="button" data-example="<img src=x onerror='alert(`IAST`)'>">Inline event</button>
+        <button type="button" data-example="<img src=data:, onerror='alert(`IAST`)'>">Inline event</button>
         <button type="button" data-example="<svg onload=fetch(`//example.org`).then(r=>r.text())>">Fetch chain</button>
         <button type="button" data-example="javascript:alert('open_redirect')">javascript: URL</button>
       </div>

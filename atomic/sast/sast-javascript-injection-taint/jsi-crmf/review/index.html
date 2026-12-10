@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JSI-H6 (High): Query/hash → crypto.generateCRMFRequest · OWASP PTK Playground</title>
   <link rel="stylesheet" href="../../../../../assets/css/playground.css">
+
+
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../../../../../assets/icons/playground.svg">
 </head>
 <body class="target-page engine-page engine-page--sast">
   <a class="skip-link" href="#workbench">Skip to case</a>
@@ -24,7 +28,7 @@
       </div>
       <div class="atomic-hero__actions">
         <a class="button" href="../fixed/">Open repaired control</a>
-        <a class="button button--secondary" href="../../../../..//sast/javascript_injection_taint.advanced.html#jsi-crmf">Open Advanced source</a>
+        <a class="button button--secondary" href="../../../../../sast/javascript_injection_taint.advanced.html">Open Advanced source</a>
       </div>
     </section>
 
@@ -39,7 +43,7 @@
         <div class="atomic-panel__heading"><div><p class="eyebrow">Prepared flow</p><h2>Input and action</h2></div><span class="atomic-panel__step">01</span></div>
         <label class="atomic-field-label" for="case-input">Harmless test value</label>
         <textarea class="atomic-input" id="case-input" rows="4" spellcheck="false"></textarea>
-        <p class="atomic-help">The value is intentionally visible and editable. It demonstrates the data flow without using a destructive payload.</p>
+        <p class="atomic-help">The value is intentionally visible and editable. It demonstrates the data flow without using a destructive payload. This historical API may be unavailable in current browsers; inspect the delivered source when execution is unsupported.</p>
         <div class="atomic-action-row">
           <button class="button" id="run-case" type="button">Run focused case</button>
           <a class="button button--secondary" id="case-link" href="#output" hidden>Open prepared link</a>

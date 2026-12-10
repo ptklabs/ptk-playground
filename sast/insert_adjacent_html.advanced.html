@@ -21,6 +21,8 @@
       location.hash = encodeURIComponent(payload);
     }
   </script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 
 <body>
@@ -96,7 +98,7 @@ function inlineInsertAdjacentFromField(fieldId, targetId) {
   insertAdjacentHtmlSink(el.value, targetId);
 }</pre>
         <div class="field">
-          <input id="inline_insertadjacent_payload" type="text" value="<li><img src=x onerror=alert('inline')></li>" />
+          <input id="inline_insertadjacent_payload" type="text" value="<li><img src=data:, onerror=alert('inline')></li>" />
           <button class="btn" type="button" onclick="inlineInsertAdjacentFromField('inline_insertadjacent_payload', 'inline-insertadjacent-target')">Insert inline field</button>
         </div>
         <script>

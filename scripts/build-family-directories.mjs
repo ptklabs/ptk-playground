@@ -63,6 +63,8 @@ function pageFor(source, challenges) {
   <meta name="description" content="Focused ${engine} review and repaired cases for ${htmlText(title)}.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
   <link rel="stylesheet" href="../assets/css/playground.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body class="engine-page engine-page--${engineClass} family-directory-page" data-family-directory="${htmlText(source.canonicalPath)}">
   <a class="skip-link" href="#cases">Skip to cases</a>

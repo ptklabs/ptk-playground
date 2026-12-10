@@ -6,6 +6,7 @@ import https from "node:https";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { publicLabFile } from "./public-lab-files.mjs";
 import { handleWorkshopLabApi } from "./workshop-labs.mjs";
 import { handleRealLabsApi, serveReflectedXss, serveAttributeXss } from "./real-labs.mjs";
 
@@ -77,6 +78,9 @@ const routeMap = new Map([
   ["/passive/", fileResponse("index.html")],
   ["/passive/index.html", fileResponse("index.html")],
   ["/passive/css/index.css", fileResponse("css/index.css", { contentType: "text/css; charset=utf-8" })],
+  ["/favicon.ico", playgroundFileResponse("favicon.ico", { contentType: "image/x-icon" })],
+  ["/assets/icons/playground.svg", playgroundFileResponse("assets/icons/playground.svg", { contentType: "image/svg+xml" })],
+  ["/assets/icons/playground-32.png", playgroundFileResponse("assets/icons/playground-32.png", { contentType: "image/png" })],
   ["/assets/css/playground.css", playgroundFileResponse("assets/css/playground.css", { contentType: "text/css; charset=utf-8" })],
   ["/assets/js/playground.js", playgroundFileResponse("assets/js/playground.js", { contentType: "application/javascript; charset=utf-8" })],
   ["/catalog/cases.json", playgroundFileResponse("catalog/cases.json", { contentType: "application/json; charset=utf-8" })],
@@ -84,6 +88,8 @@ const routeMap = new Map([
   ["/catalog/scanner-targets.json", playgroundFileResponse("catalog/scanner-targets.json", { contentType: "application/json; charset=utf-8" })],
   ["/catalog/demo.json", playgroundFileResponse("catalog/demo.json", { contentType: "application/json; charset=utf-8" })],
   ["/catalog/challenges.json", playgroundFileResponse("catalog/challenges.json", { contentType: "application/json; charset=utf-8" })],
+  ["/catalog/lab-tracks.json", playgroundFileResponse("catalog/lab-tracks.json", { contentType: "application/json; charset=utf-8" })],
+  ["/catalog/lab-guides.json", playgroundFileResponse("catalog/lab-guides.json", { contentType: "application/json; charset=utf-8" })],
   ["/catalog/families.json", playgroundFileResponse("catalog/families.json", { contentType: "application/json; charset=utf-8" })],
   ["/catalog/playlists.json", playgroundFileResponse("catalog/playlists.json", { contentType: "application/json; charset=utf-8" })],
   ["/catalog/source-ledger.json", playgroundFileResponse("catalog/source-ledger.json", { contentType: "application/json; charset=utf-8" })],
@@ -95,6 +101,7 @@ const routeMap = new Map([
   ["/catalog/generated/scanner-targets.json", playgroundFileResponse("catalog/generated/scanner-targets.json", { contentType: "application/json; charset=utf-8" })],
   ["/catalog/generated/counts.json", playgroundFileResponse("catalog/generated/counts.json", { contentType: "application/json; charset=utf-8" })],
   ["/assets/js/catalogue-app.js", playgroundFileResponse("assets/js/catalogue-app.js", { contentType: "application/javascript; charset=utf-8" })],
+  ["/assets/js/labs-app.js", playgroundFileResponse("assets/js/labs-app.js", { contentType: "application/javascript; charset=utf-8" })],
   ["/assets/js/jwt-storage-lab.js", playgroundFileResponse("assets/js/jwt-storage-lab.js", { contentType: "application/javascript; charset=utf-8" })],
   ["/assets/js/jwt-dast-lab.js", playgroundFileResponse("assets/js/jwt-dast-lab.js", { contentType: "application/javascript; charset=utf-8" })],
   ["/assets/js/access-control-lab.js", playgroundFileResponse("assets/js/access-control-lab.js", { contentType: "application/javascript; charset=utf-8" })],
@@ -277,6 +284,8 @@ const routeMap = new Map([
   ["/targets/jwt-lab/dast/index.html", playgroundFileResponse("targets/jwt-lab/dast/index.html")],
   ["/assets/vendor/jquery/jquery-3.4.1.min.js", playgroundFileResponse("assets/vendor/jquery/jquery-3.4.1.min.js", { contentType: "application/javascript; charset=utf-8" })],
   ["/assets/vendor/jquery/jquery-3.7.1.min.js", playgroundFileResponse("assets/vendor/jquery/jquery-3.7.1.min.js", { contentType: "application/javascript; charset=utf-8" })],
+  ["/assets/vendor/dompurify/dompurify-3.4.17.min.js", playgroundFileResponse("assets/vendor/dompurify/dompurify-3.4.17.min.js", { contentType: "application/javascript; charset=utf-8" })],
+  ["/assets/vendor/underscore/underscore-1.13.6.min.js", playgroundFileResponse("assets/vendor/underscore/underscore-1.13.6.min.js", { contentType: "application/javascript; charset=utf-8" })],
   ["/passive/header_disclosure_canary.html", fileResponse("header_disclosure_canary.html")],
   ["/passive/assets/header-disclosure-canary.js", fileResponse("header_disclosure_canary.js", { contentType: "application/javascript; charset=utf-8" })],
   ["/targets/session-bound-order-search/order-search.js", playgroundFileResponse("targets/session-bound-order-search/order-search.js", { contentType: "application/javascript; charset=utf-8" })],
@@ -439,6 +448,10 @@ const routeMap = new Map([
     }
   })],
   ["/passive/files/data.dump", bodyResponse("PTK_ARCHIVE\n", { contentType: "application/octet-stream" })],
+  ["/passive/file_transfer_surface.html", fileResponse("file_transfer_surface.html")],
+  ["/passive/deserialization_indicator.html", fileResponse("deserialization_indicator.html")],
+  ["/passive/sourcemap_debug.html", fileResponse("sourcemap_debug.html")],
+  ["/passive/token_param_surfaces.html", fileResponse("token_param_surfaces.html")],
 ]);
 
 function contentTypeFor(filePath) {
@@ -482,6 +495,13 @@ function serveRoute(req, res, { pathname, isHttps }) {
       if (candidate.startsWith(`${path.resolve(playgroundRoot, "atomic")}${path.sep}`) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
         route = playgroundFileResponse(relative);
       }
+    }
+  }
+  if (!route) {
+    route = publicLabFile(playgroundRoot, pathname);
+    if (route && !["GET", "HEAD"].includes(req.method)) {
+      send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: "GET, HEAD" });
+      return;
     }
   }
   if (!route) {
@@ -852,6 +872,45 @@ function maybeCreateTlsContext() {
   }
 }
 
+const sourceInspectionApis = new Set(['/api', '/api/health', '/api/echo', '/api/log', '/api/forward', '/api/message', '/api/data', '/api/safe', '/api/hash']);
+
+async function handleSourceInspectionApi(req, res, pathname) {
+  if (!sourceInspectionApis.has(pathname)) return false;
+  // Only the deliberate cross-origin fixture accepts browser requests from
+  // the other loopback hostname on this same listener. No remote origins.
+  if (pathname === '/api/forward' && req.headers.origin) {
+    let allowed = false;
+    try {
+      const origin = new URL(req.headers.origin);
+      const local = new URL((req.socket.encrypted ? 'https://' : 'http://') + req.headers.host);
+      allowed = origin.origin === req.headers.origin && ['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname) && origin.protocol === local.protocol && origin.port === local.port;
+    } catch {}
+    if (allowed) {
+      res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, POST');
+      res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-PTK-Value');
+      if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return true; }
+    }
+  }
+  if (!['GET', 'HEAD', 'POST'].includes(req.method)) {
+    res.setHeader('Allow', 'GET, HEAD, POST');
+    jsonResponse(res, 405, { ok: false, code: 'METHOD_NOT_ALLOWED' });
+    return true;
+  }
+  if (req.method === 'POST') {
+    try { await readBoundedBody(req); }
+    catch (error) {
+      jsonResponse(res, error.code === 'request_body_too_large' ? 413 : 400, { ok: false, code: 'REQUEST_BODY_INVALID' });
+      return true;
+    }
+  }
+  // Deterministic request receiver for source-inspection examples. No credentials,
+  // request headers or submitted data are reflected, stored or authorized here.
+  jsonResponse(res, 200, { ok: true, fixture: 'source-inspection', code: 'LAB_REQUEST_RECEIVED', message: 'PTK local fixture response' });
+  return true;
+}
+
 function createRequestHandler(isHttps) {
   return async (req, res) => {
     const url = new URL(req.url, `${isHttps ? "https" : "http"}://${req.headers.host || "localhost"}`);
@@ -895,6 +954,7 @@ function createRequestHandler(isHttps) {
       await serveJwtLabApi(req, res, { pathname: url.pathname });
       return;
     }
+    if (await handleSourceInspectionApi(req, res, url.pathname)) return;
     serveRoute(req, res, { pathname: url.pathname, isHttps });
   };
 }

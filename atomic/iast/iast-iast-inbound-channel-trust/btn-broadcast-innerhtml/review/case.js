@@ -8,13 +8,23 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    const channel = new BroadcastChannel('ptk-atomic');
-    channel.addEventListener('message', (event) => { output.innerHTML = String(event.data); channel.close(); });
-    channel.postMessage(input.value);
-    evidence.textContent = 'Broadcast message sent';
+    const sender = new BroadcastChannel('ptk-atomic');
+    const receiver = new BroadcastChannel('ptk-atomic');
+    try {
+      const received = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Broadcast response timed out')), 2000);
+        receiver.onmessage = (event) => { clearTimeout(timer); output.innerHTML = String(event.data); resolve(); };
+      });
+      sender.postMessage(input.value);
+      await received;
+      evidence.textContent = 'Broadcast value received and rendered';
+    } finally {
+      sender.close();
+      receiver.close();
+    }
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'
-    evidence.textContent = 'Operation reached the browser boundary: ' + error.name
+    evidence.textContent = 'Operation failed: ' + error.name + ': ' + error.message
   }
 })

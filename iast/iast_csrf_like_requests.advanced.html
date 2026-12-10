@@ -26,6 +26,8 @@
       text-decoration: underline;
     }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -34,7 +36,7 @@
 
   <div class="card">
     <label for="csrf-url">Target URL (cross-origin)</label>
-    <input id="csrf-url" type="text" placeholder="https://example.com/api/transfer">
+    <input id="csrf-url" type="text" placeholder="/api/echo">
     <label for="csrf-method">HTTP method</label>
     <input id="csrf-method" type="text" value="POST">
     <label for="csrf-body">Request body</label>
@@ -56,7 +58,7 @@
     const urlField = document.getElementById('csrf-url');
     const methodField = document.getElementById('csrf-method');
     const bodyField = document.getElementById('csrf-body');
-    urlField.value = getParam('url') || 'https://example.com/api/transfer';
+    urlField.value = getParam('url') || '/api/echo';
     methodField.value = getParam('method') || 'POST';
     bodyField.value = getParam('body') || '{"amount":1000,"to":"attacker"}';
 

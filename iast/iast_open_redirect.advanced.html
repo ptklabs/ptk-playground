@@ -17,6 +17,8 @@
     .back-link { display: inline-block; margin-bottom: 12px; color: #93c5fd; text-decoration: none; font-weight: 600; }
     .back-link:hover { text-decoration: underline; }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -159,7 +161,7 @@
       updatePreview();
     };
 
-    payloadField.value = new URLSearchParams(location.search).get('payload') || 'https://example.org/redirect?rd=iatstest';
+    payloadField.value = new URLSearchParams(location.search).get('payload') || '/api/echo?redirect=1';
     updatePreview();
     if (document.referrer) {
       status.textContent = 'Opened with referrer: ' + document.referrer;

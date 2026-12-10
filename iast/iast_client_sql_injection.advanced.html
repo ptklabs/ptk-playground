@@ -16,6 +16,8 @@
     .back-link { display: inline-block; margin-bottom: 12px; color: #93c5fd; text-decoration: none; font-weight: 600; }
     .back-link:hover { text-decoration: underline; }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -28,7 +30,7 @@
     <label for="statement">SQL statement</label>
     <textarea id="statement">SELECT * FROM users WHERE email = 'test@example.org'</textarea>
     <button id="prime">Prime taint sources</button>
-    <button id="btn-open">openDatabase(name)</button>
+    <p id="sql-capability" role="status"></p><button id="btn-open">openDatabase(name)</button>
     <button id="btn-sql">tx.executeSql(statement)</button>
   </div>
 
@@ -40,6 +42,7 @@
       window.name = statement;
     }
 
+    document.getElementById('sql-capability').textContent = typeof window.openDatabase === 'function' ? 'Web SQL API available in this browser.' : 'Static inspection only: Web SQL is unavailable in this browser.';
     const dbNameField = document.getElementById('db-name');
     const statementField = document.getElementById('statement');
 

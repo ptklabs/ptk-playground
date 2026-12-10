@@ -20,6 +20,8 @@
       location.hash = encodeURIComponent(payload);
     }
   </script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 
 <body>
@@ -103,7 +105,7 @@ function inlineOpenRedirect(fieldId, logId) {
   openRedirectSink(el.value, logId);
 }</pre>
         <div class="field">
-          <input id="inline_open_payload" type="text" value="https://attacker.example/inline" />
+          <input id="inline_open_payload" type="text" value="/api/echo?redirect=1" />
           <button class="btn" type="button" onclick="inlineOpenRedirect('inline_open_payload', 'inline-open-log')">Redirect inline field</button>
         </div>
         <script>

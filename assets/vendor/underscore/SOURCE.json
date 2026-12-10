@@ -1,0 +1,22 @@
+{
+  "package": "underscore",
+  "version": "1.13.6",
+  "license": "MIT",
+  "repository": "https://github.com/jashkenas/underscore",
+  "tag": "1.13.6",
+  "revision": "bd2d35c87620a7da36250a006c97fdae89f4902d",
+  "files": {
+    "underscore-1.13.6.min.js": {
+      "upstream": "https://raw.githubusercontent.com/jashkenas/underscore/bd2d35c87620a7da36250a006c97fdae89f4902d/underscore-umd-min.js",
+      "gitBlobSha1": "b73f16e95f56b747cf1950b65c0f6142eaef06db",
+      "sha256": "25f436e933246f279adc4967725a4d915e0fc7a6419d3b956a945bb5782dc6e5",
+      "bytes": 19526
+    },
+    "LICENSE.txt": {
+      "upstream": "https://raw.githubusercontent.com/jashkenas/underscore/bd2d35c87620a7da36250a006c97fdae89f4902d/LICENSE",
+      "gitBlobSha1": "12a7f05a209c027dc4fa26ea4d210cf4a3236538",
+      "sha256": "92905fb54f5d168a27e6d5dc7c2197020add11842be4c70689d084bae3bfe37a",
+      "bytes": 1139
+    }
+  }
+}

@@ -44,7 +44,7 @@ function waitForServer(child) {
 test('deployment response mission proves one response-only disclosure and a clean paired control', async () => {
   const server = startServer()
   await waitForServer(server)
-  const browser = await chromium.launch({ headless: true })
+  const browser = await chromium.launch({ headless: true, chromiumSandbox: true })
   try {
     const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1280, height: 900 } })
     const page = await context.newPage()

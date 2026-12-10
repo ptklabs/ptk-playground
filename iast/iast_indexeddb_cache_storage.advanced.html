@@ -14,6 +14,8 @@
     .note { color: #94a3b8; font-size: 0.9rem; }
     .back-link { display:inline-block; margin-bottom:12px; color:#93c5fd; text-decoration:none; font-weight:600; }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -23,6 +25,7 @@
   <div class="card">
     <label for="payload">Persisted payload</label>
     <textarea id="payload">console.log('ptk-persistent')</textarea>
+    <p class="note">For IndexedDB, enter JavaScript, click put(), then get(). For CacheStorage, enter /api/echo, click Cache.put(), then Cache.match().</p><p id="storage-status" role="status"></p>
     <button id="btn-idb-put">IndexedDB put()</button>
     <button id="btn-idb-eval">IndexedDB get() → eval()</button>
     <button id="btn-cache-put">Cache.put()</button>
@@ -70,8 +73,10 @@
     document.getElementById('btn-cache-fetch').onclick = async () => {
       const cache = await caches.open('ptk-iast-cache');
       const response = await cache.match('/ptk-iast-cache/demo');
+      if (!response) { document.getElementById('storage-status').textContent = 'No cached value. Click Cache.put() with a local URL first.'; return; }
       const value = await response.text();
-      fetch(String(value)).catch(() => {});
+      await fetch(String(value));
+      document.getElementById('storage-status').textContent = 'Cached URL requested: ' + value;
     };
   </script>
 </body>

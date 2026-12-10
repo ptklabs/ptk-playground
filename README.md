@@ -11,6 +11,32 @@ authorised security tools.
 
 Use these fixtures only in an environment you own or are authorised to test.
 
+## Workshop image: download before attending
+
+The workshop image is being prepared for publication on **9 November 2026**.
+The release announcement will contain the final image reference and checksums.
+Until that announcement, local review tags are not public download references.
+
+Attendees need a working Docker installation in **Linux-container mode**, Docker
+Compose, and the workshop-approved interactive **OWASP PTK** browser extension.
+Docker Desktop includes Docker Engine, CLI and Compose; existing Linux Docker
+Engine users can use the Compose plugin. Follow the official [Docker installation
+guidance](https://docs.docker.com/compose/install/) for your platform.
+
+The image runs the complete Playground server. Attendees do not need Node.js,
+npm, a source checkout, a database or an image build.
+
+Use the supplied `compose.attendee.yaml` and follow
+[the workshop setup guide](docs/WORKSHOP_SETUP.md) for online download, offline
+loading, the exact image check, startup, reset and cleanup. The guide keeps the
+main target at `http://localhost:3080` and the controlled Widget sender at
+`http://127.0.0.1:3080`.
+
+The container contains the fixture application, not the PTK extension. Obtain
+interactive PTK through the [official OWASP project installation links](https://owasp.org/projects/penetration-testing-kit).
+The workshop announcement must identify the tested browser and PTK version;
+do not select PTK Automation for the interactive exercises.
+
 ## Open the playground
 
 Public site: <https://ptklabs.github.io/ptk-playground/>

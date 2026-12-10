@@ -2,8 +2,8 @@
   "schema": "owasp-ptk-playground-legacy-routes/v1",
   "version": 1,
   "summary": {
-    "routes": 1606,
-    "runtimeRoutes": 304
+    "routes": 1623,
+    "runtimeRoutes": 325
   },
   "routes": [
     {
@@ -82,6 +82,60 @@
     },
     {
       "path": "/actuator",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/api",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/api/data",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/api/echo",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/api/forward",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/api/hash",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/api/health",
       "kinds": [
         "route-aware-runtime"
       ],
@@ -216,6 +270,33 @@
       ]
     },
     {
+      "path": "/api/log",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/api/message",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/api/safe",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
       "path": "/apple-app-site-association",
       "kinds": [
         "route-aware-runtime"
@@ -226,6 +307,24 @@
     },
     {
       "path": "/assets/css/playground.css",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/assets/icons/playground-32.png",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/assets/icons/playground.svg",
       "kinds": [
         "route-aware-runtime"
       ],
@@ -288,6 +387,15 @@
       ]
     },
     {
+      "path": "/assets/js/labs-app.js",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
       "path": "/assets/js/playground.js",
       "kinds": [
         "route-aware-runtime"
@@ -315,6 +423,15 @@
       ]
     },
     {
+      "path": "/assets/vendor/dompurify/dompurify-3.4.17.min.js",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
       "path": "/assets/vendor/jquery/jquery-3.4.1.min.js",
       "kinds": [
         "route-aware-runtime"
@@ -325,6 +442,15 @@
     },
     {
       "path": "/assets/vendor/jquery/jquery-3.7.1.min.js",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/assets/vendor/underscore/underscore-1.13.6.min.js",
       "kinds": [
         "route-aware-runtime"
       ],
@@ -10976,6 +11102,24 @@
       ]
     },
     {
+      "path": "/catalog/lab-guides.json",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/catalog/lab-tracks.json",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
       "path": "/catalog/legacy-routes.json",
       "kinds": [
         "route-aware-runtime"
@@ -11097,6 +11241,15 @@
       ],
       "owners": [
         "file.explore-index-7f753ae309",
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/favicon.ico",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
         "passive/server.mjs"
       ]
     },
@@ -12663,10 +12816,12 @@
     {
       "path": "/passive/deserialization_indicator.html",
       "kinds": [
+        "route-aware-runtime",
         "source"
       ],
       "owners": [
-        "file.passive-deserialization-indicator-242b1e6b07"
+        "file.passive-deserialization-indicator-242b1e6b07",
+        "passive/server.mjs"
       ]
     },
     {
@@ -12681,10 +12836,12 @@
     {
       "path": "/passive/file_transfer_surface.html",
       "kinds": [
+        "route-aware-runtime",
         "source"
       ],
       "owners": [
-        "file.passive-file-transfer-surface-24ec8d11ca"
+        "file.passive-file-transfer-surface-24ec8d11ca",
+        "passive/server.mjs"
       ]
     },
     {
@@ -12945,10 +13102,12 @@
     {
       "path": "/passive/sourcemap_debug.html",
       "kinds": [
+        "route-aware-runtime",
         "source"
       ],
       "owners": [
-        "file.passive-sourcemap-debug-eb64e5c6e4"
+        "file.passive-sourcemap-debug-eb64e5c6e4",
+        "passive/server.mjs"
       ]
     },
     {
@@ -12983,10 +13142,12 @@
     {
       "path": "/passive/token_param_surfaces.html",
       "kinds": [
+        "route-aware-runtime",
         "source"
       ],
       "owners": [
-        "file.passive-token-param-surfaces-12112237dd"
+        "file.passive-token-param-surfaces-12112237dd",
+        "passive/server.mjs"
       ]
     },
     {

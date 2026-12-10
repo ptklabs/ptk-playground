@@ -7875,7 +7875,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/append_child.html"
+      "route": "./sast/append_child.advanced.html"
     },
     {
       "id": "sast.document-write",
@@ -7885,7 +7885,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/document_write.html"
+      "route": "./sast/document_write.advanced.html"
     },
     {
       "id": "sast.eval",
@@ -7895,7 +7895,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/eval.html"
+      "route": "./sast/eval.advanced.html"
     },
     {
       "id": "sast.inner-html",
@@ -7905,7 +7905,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/inner_html.html"
+      "route": "./sast/inner_html.advanced.html"
     },
     {
       "id": "sast.insert-adjacent-html",
@@ -7915,7 +7915,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/insert_adjacent_html.html"
+      "route": "./sast/insert_adjacent_html.advanced.html"
     },
     {
       "id": "sast.function-constructor",
@@ -7925,7 +7925,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/function_constructor.html"
+      "route": "./sast/function_constructor.advanced.html"
     },
     {
       "id": "sast.ajax-request-header",
@@ -7935,7 +7935,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/ajax_request_header.html"
+      "route": "./sast/ajax_request_header.advanced.html"
     },
     {
       "id": "iast.iast-blob-object-url-execution",
@@ -7945,7 +7945,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_blob_object_url_execution.html"
+      "route": "./iast/iast_blob_object_url_execution.advanced.html"
     },
     {
       "id": "iast.iast-web-messaging-channels",
@@ -7955,7 +7955,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_web_messaging_channels.html"
+      "route": "./iast/iast_web_messaging_channels.advanced.html"
     },
     {
       "id": "sast.service-worker-cache-poisoning",
@@ -7965,7 +7965,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/service_worker_cache_poisoning.html"
+      "route": "./sast/service_worker_cache_poisoning.advanced.html"
     },
     {
       "id": "passive.passive-assets-client-config-js",
@@ -7985,7 +7985,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_client_http_exfiltration.html"
+      "route": "./iast/iast_client_http_exfiltration.advanced.html"
     },
     {
       "id": "iast.iast-client-json-parsing",
@@ -7995,7 +7995,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_client_json_parsing.html"
+      "route": "./iast/iast_client_json_parsing.advanced.html"
     },
     {
       "id": "iast.iast-client-sql-injection",
@@ -8005,7 +8005,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_client_sql_injection.html"
+      "route": "./iast/iast_client_sql_injection.advanced.html"
     },
     {
       "id": "sast.client-template-injection",
@@ -8015,7 +8015,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/client_template_injection.html"
+      "route": "./sast/client_template_injection.advanced.html"
     },
     {
       "id": "sast.client-injection",
@@ -8025,7 +8025,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/client_injection.html"
+      "route": "./sast/client_injection.advanced.html"
     },
     {
       "id": "iast.iast-clipboard-exfiltration",
@@ -8035,7 +8035,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_clipboard_exfiltration.html"
+      "route": "./iast/iast_clipboard_exfiltration.advanced.html"
     },
     {
       "id": "sast.cookie",
@@ -8045,7 +8045,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/cookie.html"
+      "route": "./sast/cookie.advanced.html"
     },
     {
       "id": "iast.iast-csrf-like-requests",
@@ -8055,7 +8055,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_csrf_like_requests.html"
+      "route": "./iast/iast_csrf_like_requests.advanced.html"
     },
     {
       "id": "iast.iast-debug-logging-leaks",
@@ -8065,7 +8065,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_debug_logging_leaks.html"
+      "route": "./iast/iast_debug_logging_leaks.advanced.html"
     },
     {
       "id": "iast.iast-document-domain-manipulation",
@@ -8075,7 +8075,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_document_domain_manipulation.html"
+      "route": "./iast/iast_document_domain_manipulation.advanced.html"
     },
     {
       "id": "iast.iast-dom-clobbering",
@@ -8085,7 +8085,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_dom_clobbering.html"
+      "route": "./iast/iast_dom_clobbering.advanced.html"
     },
     {
       "id": "sast.dom-clobbering",
@@ -8095,7 +8095,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/dom_clobbering.html"
+      "route": "./sast/dom_clobbering.advanced.html"
     },
     {
       "id": "sast.dom-data-manipulation",
@@ -8105,7 +8105,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/dom_data_manipulation.html"
+      "route": "./sast/dom_data_manipulation.advanced.html"
     },
     {
       "id": "iast.iast-dom-parser-xss",
@@ -8115,7 +8115,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_dom_parser_xss.html"
+      "route": "./iast/iast_dom_parser_xss.advanced.html"
     },
     {
       "id": "sast.dom-selector",
@@ -8125,7 +8125,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/dom_selector.html"
+      "route": "./sast/dom_selector.advanced.html"
     },
     {
       "id": "iast.iast-dom-url-navigation",
@@ -8135,7 +8135,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_dom_url_navigation.html"
+      "route": "./iast/iast_dom_url_navigation.advanced.html"
     },
     {
       "id": "iast.iast-dom-xss-secondary-sources",
@@ -8145,7 +8145,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_dom_xss_secondary_sources.html"
+      "route": "./iast/iast_dom_xss_secondary_sources.advanced.html"
     },
     {
       "id": "iast.iast-dom-xss",
@@ -8155,7 +8155,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_dom_xss.html"
+      "route": "./iast/iast_dom_xss.advanced.html"
     },
     {
       "id": "file.sast-append-child-copy-advanced-3f01e3c929",
@@ -8195,7 +8195,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_dynamic_script_loading.html"
+      "route": "./iast/iast_dynamic_script_loading.advanced.html"
     },
     {
       "id": "passive.passive-fixtures-errors-stacktraces",
@@ -8225,7 +8225,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_file_reader_sensitive_flows.html"
+      "route": "./iast/iast_file_reader_sensitive_flows.advanced.html"
     },
     {
       "id": "iast.iast-form-submission-hijack",
@@ -8235,7 +8235,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_form_submission_hijack.html"
+      "route": "./iast/iast_form_submission_hijack.advanced.html"
     },
     {
       "id": "iast.iast-form-submit-csrf",
@@ -8245,7 +8245,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_form_submit_csrf.html"
+      "route": "./iast/iast_form_submit_csrf.advanced.html"
     },
     {
       "id": "passive.passive-checkout-payment",
@@ -8285,7 +8285,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_iframe_navigation.html"
+      "route": "./iast/iast_iframe_navigation.advanced.html"
     },
     {
       "id": "iast.iast-inbound-channel-trust",
@@ -8295,7 +8295,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_inbound_channel_trust.html"
+      "route": "./iast/iast_inbound_channel_trust.advanced.html"
     },
     {
       "id": "iast.iast-indexeddb-cache-storage",
@@ -8305,7 +8305,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_indexeddb_cache_storage.html"
+      "route": "./iast/iast_indexeddb_cache_storage.advanced.html"
     },
     {
       "id": "sast.javascript-injection-taint",
@@ -8315,7 +8315,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/javascript_injection_taint.html"
+      "route": "./sast/javascript_injection_taint.advanced.html"
     },
     {
       "id": "iast.iast-js-execution",
@@ -8325,7 +8325,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_js_execution.html"
+      "route": "./iast/iast_js_execution.advanced.html"
     },
     {
       "id": "sast.jwt-client-misuse",
@@ -8335,7 +8335,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/jwt_client_misuse.html"
+      "route": "./sast/jwt_client_misuse.advanced.html"
     },
     {
       "id": "sast.link-manipulation",
@@ -8345,7 +8345,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/link_manipulation.html"
+      "route": "./sast/link_manipulation.advanced.html"
     },
     {
       "id": "iast.iast-open-redirect",
@@ -8355,7 +8355,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_open_redirect.html"
+      "route": "./iast/iast_open_redirect.advanced.html"
     },
     {
       "id": "sast.open-redirect",
@@ -8365,7 +8365,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/open_redirect.html"
+      "route": "./sast/open_redirect.advanced.html"
     },
     {
       "id": "iast.iast-postmessage-misuse",
@@ -8375,7 +8375,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_postmessage_misuse.html"
+      "route": "./iast/iast_postmessage_misuse.advanced.html"
     },
     {
       "id": "sast.prototype-pollution-client",
@@ -8385,7 +8385,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/prototype_pollution_client.html"
+      "route": "./sast/prototype_pollution_client.advanced.html"
     },
     {
       "id": "iast.iast-prototype-pollution-impact",
@@ -8395,7 +8395,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_prototype_pollution_impact.html"
+      "route": "./iast/iast_prototype_pollution_impact.advanced.html"
     },
     {
       "id": "passive.passive-realtime-overview",
@@ -8415,7 +8415,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_realtime_exfiltration.html"
+      "route": "./iast/iast_realtime_exfiltration.advanced.html"
     },
     {
       "id": "iast.iast-referrer-helper",
@@ -8425,7 +8425,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_referrer_helper.html"
+      "route": "./iast/iast_referrer_helper.advanced.html"
     },
     {
       "id": "iast.iast-response-field-reachability",
@@ -8435,7 +8435,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_response_field_reachability.html"
+      "route": "./iast/iast_response_field_reachability.advanced.html"
     },
     {
       "id": "iast.iast-route-controlled-navigation",
@@ -8445,7 +8445,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_route_controlled_navigation.html"
+      "route": "./iast/iast_route_controlled_navigation.advanced.html"
     },
     {
       "id": "iast.iast-runtime",
@@ -8455,7 +8455,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_runtime.html"
+      "route": "./iast/iast_runtime.advanced.html"
     },
     {
       "id": "sast.secrets",
@@ -8465,7 +8465,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/secrets.html"
+      "route": "./sast/secrets.advanced.html"
     },
     {
       "id": "passive.passive-fixtures-data-sensitive-data",
@@ -8495,7 +8495,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_session_material_cross_boundary_exfiltration.html"
+      "route": "./iast/iast_session_material_cross_boundary_exfiltration.advanced.html"
     },
     {
       "id": "file.passive-sourcemap-debug-eb64e5c6e4",
@@ -8515,7 +8515,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/storage_security.html"
+      "route": "./sast/storage_security.advanced.html"
     },
     {
       "id": "iast.iast-storage-taint-to-exec",
@@ -8525,7 +8525,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_storage_taint_to_exec.html"
+      "route": "./iast/iast_storage_taint_to_exec.advanced.html"
     },
     {
       "id": "iast.iast-storage-token-leaks",
@@ -8535,7 +8535,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_storage_token_leaks.html"
+      "route": "./iast/iast_storage_token_leaks.advanced.html"
     },
     {
       "id": "iast.iast-storage-backed-request-reuse",
@@ -8545,7 +8545,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_storage_backed_request_reuse.html"
+      "route": "./iast/iast_storage_backed_request_reuse.advanced.html"
     },
     {
       "id": "passive.passive-swagger-ui-index",
@@ -8575,7 +8575,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_timer_js_execution.html"
+      "route": "./iast/iast_timer_js_execution.advanced.html"
     },
     {
       "id": "file.passive-token-param-surfaces-12112237dd",
@@ -8595,7 +8595,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_trusted_types_and_sanitizer_misuse.html"
+      "route": "./iast/iast_trusted_types_and_sanitizer_misuse.advanced.html"
     },
     {
       "id": "sast.web-message",
@@ -8605,7 +8605,7 @@
       "engines": [
         "SAST"
       ],
-      "route": "./sast/web_message.html"
+      "route": "./sast/web_message.advanced.html"
     },
     {
       "id": "iast.iast-websocket-url-poisoning",
@@ -8615,7 +8615,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_websocket_url_poisoning.html"
+      "route": "./iast/iast_websocket_url_poisoning.advanced.html"
     },
     {
       "id": "iast.iast-worker-script-loading",
@@ -8625,7 +8625,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_worker_script_loading.html"
+      "route": "./iast/iast_worker_script_loading.advanced.html"
     },
     {
       "id": "iast.iast-xpath-injection",
@@ -8635,7 +8635,7 @@
       "engines": [
         "IAST"
       ],
-      "route": "./iast/iast_xpath_injection.html"
+      "route": "./iast/iast_xpath_injection.advanced.html"
     }
   ]
 }

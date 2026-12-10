@@ -1,12 +1,12 @@
 //case 1
 extEvalFromHash = function () {
-  evalSink(location.hash, "location.hash");
+  evalSink(decodeURIComponent(location.hash.slice(1)), "location.hash");
 };
 
 
 //case 2
 extEvalFromSearch = function () {
-  evalSink(location.search, "location.search");
+  evalSink(new URLSearchParams(location.search).get("payload"), "location.search");
 };
 
 
@@ -18,13 +18,13 @@ extEvalFromWindowName = function () {
 
 //case 4
 extEvalFromReferrer = function () {
-  evalSink(document.referrer, "document.referrer");
+  evalSink(document.referrer ? new URL(document.referrer).searchParams.get("payload") : "", "document.referrer");
 };
 
 
 //case 5
 extEvalFromCookie = function () {
-  evalSink(document.cookie, "document.cookie payload");
+  evalSink(getCookieByName("payload"), "document.cookie payload");
 };
 
 

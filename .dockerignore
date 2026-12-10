@@ -17,3 +17,5 @@ compose*.yml
 **/.DS_Store
 **/._*
 **/__MACOSX
+docs
+release

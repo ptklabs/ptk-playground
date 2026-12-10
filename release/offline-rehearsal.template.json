@@ -1,0 +1,46 @@
+{
+  "schema": "ptk-playground-offline-rehearsal/v1",
+  "status": "NOT_RUN",
+  "witnessType": "human",
+  "witnessedBy": null,
+  "witnessedAt": null,
+  "imageId": null,
+  "platform": null,
+  "machineReceiptSha256": null,
+  "internetPhysicallyDisconnected": false,
+  "sourceCheckoutAbsent": false,
+  "dependencyInstallAttempted": false,
+  "imageBuildAttempted": false,
+  "registryLoginRequired": false,
+  "cleanup": "NOT_RUN",
+  "cases": [
+    {
+      "id": "saved-workspace",
+      "status": "NOT_RUN",
+      "vulnerableObserved": false,
+      "repairedObserved": false,
+      "resetRepeated": false
+    },
+    {
+      "id": "support-widget",
+      "status": "NOT_RUN",
+      "vulnerableObserved": false,
+      "repairedObserved": false,
+      "resetRepeated": false
+    },
+    {
+      "id": "stored-xss",
+      "status": "NOT_RUN",
+      "vulnerableObserved": false,
+      "repairedObserved": false,
+      "resetRepeated": false
+    },
+    {
+      "id": "on-demand-analytics",
+      "status": "NOT_RUN",
+      "vulnerableObserved": false,
+      "repairedObserved": false,
+      "resetRepeated": false
+    }
+  ]
+}

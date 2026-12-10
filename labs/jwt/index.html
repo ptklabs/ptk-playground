@@ -1,16 +1,23 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JWT labs · PTK Playground</title><link rel="stylesheet" href="../../assets/css/playground.css"></head>
-<body><main class="page-shell">
-  <p class="eyebrow">Labs / JWT</p><h1>JWT verification and token evidence</h1>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JWT labs · PTK Playground</title><link rel="stylesheet" href="../../assets/css/playground.css"><script type="module" src="../../assets/js/labs-app.js"></script>  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/playground.svg">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to JWT labs</a>
+<header class="site-header"><div class="site-header__inner">
+  <a class="brand" href="../../"><span class="brand__mark" aria-hidden="true">PTK</span><span>OWASP PTK Playground</span></a>
+  <nav class="site-nav" aria-label="Playground navigation"><a href="../">Labs</a><a href="../../play/">Play</a><a href="../../explore/">Explore</a></nav>
+</div></header>
+<main id="main" class="page-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../">Playground</a><span aria-hidden="true">/</span><a href="../">Labs</a><span aria-hidden="true">/</span><span>JWT</span></nav>
+  <p class="eyebrow">JWT labs</p><h1>JWT verification and token evidence</h1>
   <p>These are separate synthetic attacks, each with a vulnerable and repaired route. A working target is not automatically a PTK finding. Run <code>npm run demo</code> for the local request APIs.</p>
-  <div class="entry-grid">
-    <article class="entry-card"><span class="badge badge--mixed">Target works · PTK finding pending</span><h2>None algorithm</h2><p>An unsigned <code>alg:none</code> token is accepted only by the vulnerable verifier.</p><a class="button" href="../jwt-none/">Open lab</a></article>
-    <article class="entry-card"><span class="badge badge--mixed">Target works · manual Full proof pending</span><h2>Algorithm/key confusion</h2><p>Public RSA bytes become an HMAC secret only on the vulnerable route.</p><a class="button" href="../jwt-alg-confusion/">Open lab</a></article>
-    <article class="entry-card"><span class="badge badge--mixed">Target works · manual Full proof pending</span><h2>Null signature</h2><p>The header remains <code>HS256</code>; the vulnerable verifier trusts an empty signature.</p><a class="button" href="../jwt-null-signature/">Open lab</a></article>
-    <article class="entry-card"><span class="badge badge--mixed">Target works · manual Full proof pending</span><h2>Embedded JWK injection</h2><p>The vulnerable verifier trusts an attacker-owned public key in the JWT header.</p><a class="button" href="../jwt-jwk-injection/">Open lab</a></article>
-    <article class="entry-card"><span class="badge badge--mixed">Target works · manual Full proof pending</span><h2>Weak HMAC secret</h2><p>A forged nested-JSON token succeeds with the weak key, not the repaired key.</p><a class="button" href="../jwt-nested-weak-secret/">Open lab</a></article>
-    <article class="entry-card"><span class="badge badge--primary">Discovery exercise</span><h2>Cookie and Web Storage</h2><p>Inspect synthetic tokens in browser state, separate from a verifier attack.</p><a class="button button--secondary" href="../../jwt/">Open token discovery</a></article>
+  <p data-lab-status aria-live="polite"></p>
+  <div class="lab-groups" data-lab-track-cases="jwt" aria-label="JWT lab groups"></div>
+  <div class="entry-grid" data-lab-fallback>
+    <article class="entry-card"><h2>JWT verifier exercises</h2><p>Five synthetic token attacks and repaired controls require the local Node runtime.</p><p><a href="../../campaigns/jwt-none/">None algorithm</a> · <a href="../../campaigns/jwt-alg-confusion/">Algorithm confusion</a> · <a href="../../campaigns/jwt-null-signature/">Null signature</a> · <a href="../../campaigns/jwt-jwk-injection/">JWK injection</a> · <a href="../../campaigns/jwt-nested-weak-secret/">Weak secret</a></p></article>
   </div>
+  <p><a href="../../jwt/">Cookie and Web Storage discovery</a> is a separate exercise, not a verifier bypass.</p>
   <p><a href="../">All lab categories</a> · <a href="../../">Playground home</a></p>
 </main></body></html>

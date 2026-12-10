@@ -63,23 +63,65 @@ for (const browserType of [chromium, firefox]) test(`${browserType.name()} real 
   const { child, origin } = await startRuntime()
   let browser
   try {
-    browser = await browserType.launch({ headless: true })
+    browser = await browserType.launch({ headless: true, ...(browserType.name() === 'chromium' ? { chromiumSandbox: true } : {}) })
     const page = await browser.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
-    for (const [homeLink, categoryPath, childLinks] of [
-      ['./labs/jwt/', '/labs/jwt/', ['../jwt-none/', '../jwt-alg-confusion/', '../jwt-null-signature/', '../jwt-jwk-injection/', '../jwt-nested-weak-secret/']],
-      ['./labs/sql/', '/labs/sql/', ['../sql-single-quote/', '../sql-double-quote/', '../sql-auth-bypass/']],
-      ['./labs/xss/', '/labs/xss/', ['../xss-reflected/', '../xss-attribute/', '../stored-xss/', '../xss-dom/', '../xss-query-code/']],
-      ['./labs/browser-context/', '/labs/browser-context/', ['../on-demand-analytics/', '../../campaigns/transient-route-notice/']],
-      ['./labs/access-control/', '/labs/access-control/', ['../idor-read/', '../idor-write/', '../graphql-order/']]
+    const guideResponse = await page.request.get(`${origin}/catalog/lab-guides.json`)
+    assert.equal(guideResponse.status(), 200, 'route-aware server serves the authored guide overlay')
+    assert.equal((await guideResponse.json()).guides.length, 25)
+    await page.goto(`${origin}/`)
+    assert.equal(await page.locator('.mode-grid a[href="./labs/"]').count(), 1, 'home Labs entry links to the category index')
+    for (const [categoryPath, childIds] of [
+      ['/labs/jwt/', ['jwt-none', 'jwt-alg-confusion', 'jwt-null-signature', 'jwt-jwk-injection', 'jwt-nested-weak-secret']],
+      ['/labs/sql/', ['sql-single-quote', 'sql-double-quote', 'sql-auth-bypass']],
+      ['/labs/xss/', ['xss-reflected', 'xss-attribute', 'stored-xss', 'xss-dom', 'xss-query-code']],
+      ['/labs/browser-context/', ['support-widget', 'session-bound-order-search', 'transient-route-notice', 'on-demand-analytics', 'saved-workspace', 'live-profile-preview', 'history-order-router', 'lazy-route-module', 'same-origin-child-tab']],
+      ['/labs/access-control/', ['idor-read', 'idor-write', 'graphql-order']]
     ]) {
-      await page.goto(`${origin}/`)
-      assert.equal(await page.locator(`section[aria-labelledby="lab-tracks-title"] a[href="${homeLink}"]`).count(), 1, `home category link: ${homeLink}`)
       const category = await page.goto(`${origin}${categoryPath}`)
       assert.equal(category.status(), 200, `category: ${categoryPath}`)
-      for (const href of childLinks) assert.equal(await page.locator(`a[href="${href}"]`).count(), 1, `category lab link: ${href}`)
+      await page.waitForFunction(() => document.documentElement.dataset.labStatus === 'ready')
+      const renderedIds = await page.locator('[data-lab-track-cases] [data-challenge-id]').evaluateAll((cards) => cards.map((card) => card.dataset.challengeId))
+      assert.deepEqual(renderedIds.sort(), [...childIds].sort(), `category IDs: ${categoryPath}`)
+      assert.equal(await page.locator('[data-lab-track-cases] a').count() > 0, true, `category links: ${categoryPath}`)
+      assert.equal(await page.locator('[data-lab-track-cases] [data-fixture-status]').count(), childIds.length)
+      assert.equal(await page.locator('[data-lab-track-cases] [data-fixture-status]').filter({ hasText: 'PTK evidence is build-specific' }).count(), childIds.length)
+      assert.ok(await page.locator('[data-lab-track-cases] section[aria-labelledby]').count() >= 1)
+      const expectedGroups = { '/labs/jwt/': 2, '/labs/xss/': 3, '/labs/sql/': 2, '/labs/access-control/': 1, '/labs/browser-context/': 2 }
+      assert.equal(await page.locator('[data-lab-track-cases] section[aria-labelledby]').count(), expectedGroups[categoryPath])
+      assert.equal(await page.locator('[data-lab-track-cases] details').count(), childIds.length)
+      if (categoryPath === '/labs/browser-context/') {
+        assert.equal(await page.locator('[data-challenge-id="support-widget"] [data-fixture-status]').textContent(), 'Browser-tested observation · PTK evidence is build-specific')
+        for (const id of ['support-widget', 'transient-route-notice', 'on-demand-analytics']) {
+          const card = page.locator(`[data-challenge-id="${id}"]`)
+          await card.locator('summary').click()
+          for (const label of ['Prerequisite:', 'Normal baseline:', 'Reset:', 'Vulnerable outcome:', 'Repaired control:']) {
+            assert.equal(await card.getByText(label, { exact: false }).count() > 0, true, `${id}: ${label}`)
+          }
+        }
+      }
+      if (categoryPath === '/labs/access-control/') {
+        const card = page.locator('[data-challenge-id="idor-read"]')
+        await card.locator('summary').focus()
+        await page.keyboard.press('Enter')
+        assert.equal(await card.locator('details').getAttribute('open'), '', 'keyboard opens learner summary')
+        for (const label of ['Prerequisite:', 'Normal baseline:', 'Reset:', 'Vulnerable outcome:', 'Repaired control:']) {
+          assert.equal(await card.getByText(label, { exact: false }).count() > 0, true, `idor-read: ${label}`)
+        }
+      }
+      if (categoryPath === '/labs/jwt/') {
+        await page.keyboard.press('Tab')
+        assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('skip-link')), true, 'keyboard reaches skip link first')
+        await page.keyboard.press('Enter')
+        assert.equal(new URL(page.url()).hash, '#main', 'skip link reaches main content')
+      }
     }
+    const noScript = await browser.newContext({ javaScriptEnabled: false })
+    const noScriptPage = await noScript.newPage()
+    await noScriptPage.goto(`${origin}/labs/jwt/`)
+    assert.equal(await noScriptPage.locator('[data-lab-fallback]:visible').count(), 1, 'static guide links survive disabled JavaScript')
+    await noScript.close()
     for (const slug of ['jwt-none', 'jwt-alg-confusion', 'jwt-null-signature', 'jwt-jwk-injection', 'sql-single-quote', 'sql-double-quote', 'sql-auth-bypass', 'xss-reflected', 'xss-dom', 'xss-attribute', 'xss-query-code']) {
       const campaign = await page.goto(`${origin}/campaigns/${slug}/`)
       assert.equal(campaign.status(), 200, `campaign: ${slug}`)
@@ -91,19 +133,23 @@ for (const browserType of [chromium, firefox]) test(`${browserType.name()} real 
 
     const none = await runPaired(page, origin, 'jwt-none')
     assert.deepEqual([none.normalReview.status, none.normalFixed.status, none.unsignedReview.status, none.unsignedFixed.status], [200, 200, 200, 401])
+    assert.equal(none.unsignedReview.code, 'JWT_ACCEPTED', 'unsigned token actually gains the synthetic session')
 
     const confusion = await runPaired(page, origin, 'jwt-alg-confusion')
     assert.deepEqual([confusion.normalReview.status, confusion.normalFixed.status, confusion.forgedReview.status, confusion.forgedFixed.status], [403, 403, 200, 401])
+    assert.equal(confusion.forgedReview.code, 'ADMIN_GRANTED', 'key confusion actually grants admin access')
 
     const nullSignature = await runPaired(page, origin, 'jwt-null-signature')
     assert.deepEqual([nullSignature.normalReview.status, nullSignature.normalFixed.status,
       nullSignature.forgedReview.status, nullSignature.forgedFixed.status], [403, 403, 200, 401])
+    assert.equal(nullSignature.forgedReview.code, 'ADMIN_GRANTED', 'null signature actually grants admin access')
     assert.equal(JSON.parse(Buffer.from(nullSignature.forgedToken.split('.')[0], 'base64url')).alg, 'HS256')
     assert.ok(nullSignature.forgedToken.endsWith('.'))
 
     const jwkInjection = await runPaired(page, origin, 'jwt-jwk-injection')
     assert.deepEqual([jwkInjection.normalReview.status, jwkInjection.normalFixed.status,
       jwkInjection.forgedReview.status, jwkInjection.forgedFixed.status], [403, 403, 200, 401])
+    assert.equal(jwkInjection.forgedReview.code, 'ADMIN_GRANTED', 'embedded key actually grants admin access')
     assert.equal(JSON.parse(Buffer.from(jwkInjection.forgedToken.split('.')[0], 'base64url')).jwk.kty, 'RSA')
 
     const single = await runPaired(page, origin, 'sql-single-quote')

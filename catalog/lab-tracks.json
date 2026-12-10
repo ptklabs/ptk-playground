@@ -1,0 +1,36 @@
+{
+  "schema": "owasp-ptk-playground-lab-tracks/v1",
+  "version": 1,
+  "tracks": [
+    {
+      "id": "jwt",
+      "title": "JWT",
+      "summary": "Compare five synthetic token-verification failures with repaired controls.",
+      "challengeIds": ["jwt-none", "jwt-alg-confusion", "jwt-null-signature", "jwt-jwk-injection", "jwt-nested-weak-secret"]
+    },
+    {
+      "id": "xss",
+      "title": "XSS",
+      "summary": "Exercise reflected, stored and DOM execution paths, each with a repaired contrast.",
+      "challengeIds": ["xss-reflected", "xss-attribute", "stored-xss", "xss-dom", "xss-query-code"]
+    },
+    {
+      "id": "sql",
+      "title": "SQL injection",
+      "summary": "Three bounded in-memory query contexts with equivalent safe queries.",
+      "challengeIds": ["sql-single-quote", "sql-double-quote", "sql-auth-bypass"]
+    },
+    {
+      "id": "access-control",
+      "title": "Access control",
+      "summary": "Compare cross-owner REST and GraphQL behavior using synthetic users.",
+      "challengeIds": ["idor-read", "idor-write", "graphql-order"]
+    },
+    {
+      "id": "browser-context",
+      "title": "Browser context",
+      "summary": "Inspect state, timing, messages and dependencies visible only during browser actions.",
+      "challengeIds": ["support-widget", "session-bound-order-search", "transient-route-notice", "on-demand-analytics", "saved-workspace", "live-profile-preview", "history-order-router", "lazy-route-module", "same-origin-child-tab"]
+    }
+  ]
+}

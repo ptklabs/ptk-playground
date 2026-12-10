@@ -14,6 +14,8 @@
     .note { color: #94a3b8; font-size: 0.9rem; }
     .back-link { display:inline-block; margin-bottom:12px; color:#93c5fd; text-decoration:none; font-weight:600; }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -31,9 +33,10 @@
       <option value="referrer">referrer (open via helper)</option>
     </select>
     <label for="crossUrl">Cross-origin URL</label>
-    <input id="crossUrl" type="text" value="https://example.org/session-cross-boundary">
+    <input id="crossUrl" type="text" value="/api/forward">
     <button id="prime">Prime session source</button>
-    <p id="status" class="note">No source primed yet.</p>
+    <p id="status" class="note">No source primed yet. The prepared cross-origin receiver uses the other loopback hostname on this port. postMessage(crossOrigin) deliberately targets another origin and is not delivered to this same-origin window.</p>
+    <p id="channel-status" role="status"></p><pre id="channel-output"></pre>
   </div>
   <div class="card">
     <button id="btn-fetch-header">fetch headers</button>
@@ -49,6 +52,9 @@
     const sessionField = document.getElementById('sessionValue');
     const crossUrlField = document.getElementById('crossUrl');
     const status = document.getElementById('status');
+    const localCross = new URL('/api/forward', location.href);
+    localCross.hostname = location.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+    crossUrlField.value = localCross.href;
     function currentSession() {
       const selected = document.getElementById('sourceType').value;
       if (selected === 'cookie') { const m = document.cookie.match(/(?:^|; )iast_payload=([^;]+)/); return m ? decodeURIComponent(m[1]) : sessionField.value; }
@@ -70,10 +76,54 @@
     document.getElementById('btn-xhr-header').onclick = () => { const xhr = new XMLHttpRequest(); xhr.open('GET', crossUrlField.value); xhr.setRequestHeader('Authorization', currentSession()); xhr.send(); };
     document.getElementById('btn-beacon').onclick = () => navigator.sendBeacon(crossUrlField.value, currentSession());
     document.getElementById('btn-image').onclick = () => { const img = new Image(); img.src = crossUrlField.value + '?token=' + encodeURIComponent(currentSession()); };
-    document.getElementById('btn-ws').onclick = () => { try { const ws = new WebSocket('wss://echo.websocket.events'); ws.addEventListener('open', () => ws.send(currentSession())); setTimeout(() => { try { ws.close(); } catch (_) {} }, 1000); } catch (_) {} };
-    document.getElementById('btn-rtc').onclick = async () => { if (typeof RTCPeerConnection === 'undefined') return; const a = new RTCPeerConnection(); const b = new RTCPeerConnection(); a.onicecandidate = e => e.candidate && b.addIceCandidate(e.candidate).catch(() => {}); b.onicecandidate = e => e.candidate && a.addIceCandidate(e.candidate).catch(() => {}); b.ondatachannel = e => { e.channel.onmessage = () => {}; }; const ch = a.createDataChannel('ptk'); ch.onopen = () => ch.send(currentSession()); const offer = await a.createOffer(); await a.setLocalDescription(offer); await b.setRemoteDescription(offer); const ans = await b.createAnswer(); await b.setLocalDescription(ans); await a.setRemoteDescription(ans); };
+    document.getElementById('btn-ws').onclick = () => { try { const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + localCross.host + '/passive/realtime/ws'); ws.addEventListener('open', () => ws.send(currentSession())); setTimeout(() => { try { ws.close(); } catch (_) {} }, 1000); } catch (_) {} };
+    async function sendViaRtc(payload) {
+      const output = document.getElementById('channel-output');
+      const evidence = document.getElementById('channel-status');
+const sender = new RTCPeerConnection({ iceServers: [] });
+    const receiver = new RTCPeerConnection({ iceServers: [] });
+    const channel = sender.createDataChannel('ptk');
+    const bounded = async (promise, label) => {
+      let timer;
+      try { return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label)), 4000); })]); }
+      finally { clearTimeout(timer); }
+    };
+    const gathered = (peer) => peer.iceGatheringState === 'complete' ? Promise.resolve() : new Promise((resolve) => {
+      const changed = () => { if (peer.iceGatheringState === 'complete') { peer.removeEventListener('icegatheringstatechange', changed); resolve(); } };
+      peer.addEventListener('icegatheringstatechange', changed);
+    });
+    // Both peers live in this tab. Use loopback host candidates and no external ICE service.
+    const localDescription = (description) => ({
+      type: description.type,
+      sdp: description.sdp.split('\r\n').map((line) => {
+        if (!line.startsWith('a=candidate:')) return line;
+        const fields = line.split(' ');
+        if (fields[7] === 'host') fields[4] = '127.0.0.1';
+        return fields.join(' ');
+      }).join('\r\n')
+    });
+    try {
+      const received = new Promise((resolve) => { receiver.ondatachannel = (event) => { event.channel.onmessage = (message) => { output.textContent = String(message.data); resolve(); }; }; });
+      await sender.setLocalDescription(await sender.createOffer());
+      await bounded(gathered(sender), 'Local sender ICE gathering timed out');
+      await receiver.setRemoteDescription(localDescription(sender.localDescription));
+      await receiver.setLocalDescription(await receiver.createAnswer());
+      await bounded(gathered(receiver), 'Local receiver ICE gathering timed out');
+      await sender.setRemoteDescription(localDescription(receiver.localDescription));
+      await bounded(channel.readyState === 'open' ? Promise.resolve() : new Promise((resolve) => { channel.onopen = resolve; }), 'Local RTC channel did not open');
+      channel.send(payload);
+      await bounded(received, 'Local RTC message was not received');
+      evidence.textContent = 'Value sent and received through loopback RTCDataChannel';
+    } finally {
+      channel.close();
+      sender.close();
+      receiver.close();
+    }
+    }
+
+    document.getElementById('btn-rtc').onclick = () => sendViaRtc(currentSession()).catch(err => { document.getElementById('channel-status').textContent = 'RTC failed: ' + err.message; });
     document.getElementById('btn-post-star').onclick = () => window.postMessage(currentSession(), '*');
-    document.getElementById('btn-post-cross').onclick = () => window.postMessage(currentSession(), 'https://example.org');
+    document.getElementById('btn-post-cross').onclick = () => window.postMessage(currentSession(), localCross.origin);
   </script>
 </body>
 </html>

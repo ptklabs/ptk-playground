@@ -64,7 +64,7 @@ test('workshop labs prove separate IDOR, two-session stored XSS and nested JWT c
   const { child, origin } = await startRuntime()
   let browser
   try {
-    browser = await chromium.launch({ headless: true })
+    browser = await chromium.launch({ headless: true, chromiumSandbox: true })
     const alice = await browser.newContext()
     const bob = await browser.newContext()
     const a = await alice.newPage()

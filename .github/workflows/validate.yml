@@ -31,10 +31,14 @@ jobs:
       - name: Install exact lockfile
         run: npm ci --ignore-scripts
 
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Validate public and security boundaries
         run: |
           npm run catalog:check
           npm test
+          node --test test/image-release.test.mjs
 
       - name: Validate local presenter runtime
         run: npm run demo:preflight

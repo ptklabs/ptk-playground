@@ -1,10 +1,23 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Browser-context labs · PTK Playground</title><link rel="stylesheet" href="../../assets/css/playground.css"></head>
-<body><main class="page-shell">
-  <p class="eyebrow">Labs / Browser context</p><h1>Evidence revealed by browser actions</h1>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Browser-context labs · PTK Playground</title><link rel="stylesheet" href="../../assets/css/playground.css"><script type="module" src="../../assets/js/labs-app.js"></script>  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/playground.svg">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to browser-context labs</a>
+<header class="site-header"><div class="site-header__inner">
+  <a class="brand" href="../../"><span class="brand__mark" aria-hidden="true">PTK</span><span>OWASP PTK Playground</span></a>
+  <nav class="site-nav" aria-label="Playground navigation"><a href="../">Labs</a><a href="../../play/">Play</a><a href="../../explore/">Explore</a></nav>
+</div></header>
+<main id="main" class="page-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../../">Playground</a><span aria-hidden="true">/</span><a href="../">Labs</a><span aria-hidden="true">/</span><span>Browser context</span></nav>
+  <p class="eyebrow">Browser-context labs</p><h1>Evidence revealed by browser actions</h1>
   <p>These retain their existing routes and controls. A browser observation is not automatically a native PTK finding on a new build.</p>
-  <div class="entry-grid">
+  <p>Follow the four-case workshop journey through delivered code, message handling, stored content and dependencies loaded after interaction. Stored-content actions require the local Node or Docker runtime.</p>
+  <p><a class="button" data-workshop-journey href="../../play/?playlist=browser-security-workshop">Open the workshop journey</a></p>
+  <p data-lab-status aria-live="polite"></p>
+  <div class="lab-groups" data-lab-track-cases="browser-context" aria-label="Browser-context lab groups"></div>
+  <div class="entry-grid" data-lab-fallback>
     <article class="entry-card"><span class="badge badge--primary">SCA</span><h2>On-demand analytics</h2><p>Click to load a local dependency, then compare the repaired version.</p><a class="button" href="../on-demand-analytics/">Open lab</a></article>
     <article class="entry-card"><span class="badge badge--mixed">IAST / DAST</span><h2>Transient route notice</h2><p>Trigger a short-lived SPA hash-query state and compare the control.</p><a class="button" href="../../campaigns/transient-route-notice/">Open mission</a></article>
     <article class="entry-card"><span class="badge badge--mixed">SPA</span><h2>History-order router</h2><p>Inspect a route sequence and its paired control.</p><a class="button button--secondary" href="../../campaigns/history-order-router/">Open mission</a></article>

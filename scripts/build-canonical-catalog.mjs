@@ -1,3 +1,4 @@
+import { classifyHosting } from './hosting-requirements.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
@@ -362,7 +363,7 @@ for (const entry of cases) {
       review: {
         id: entry.id,
         title: entry.title,
-        route: entry.route,
+        route: source?.role === 'legacy-aggregate' && /^(?:sast|iast)\//.test(source.path) ? './' + source.path : entry.route,
         requirements: entry.requirements || []
       }
     },
@@ -428,6 +429,9 @@ for (const source of sourceLedger.sources.filter((entry) => entry.role === 'lega
     }
   })
 }
+
+const atomicById = new Map([...atomicSast.challenges, ...atomicIast.challenges].map(entry => [entry.id, entry]))
+for (const challenge of challenges) challenge.hosting = classifyHosting(challenge, { repoRoot, atomicById })
 
 const featuredOrder = new Map(missions.map((mission, index) => [mission.id, index]))
 const kindOrder = new Map([['atomic-challenge', 0], ['atomic-observation', 1], ['advanced-lab', 2]])
@@ -534,6 +538,18 @@ const playlists = [
       'history-order-router',
       'lazy-route-module',
       'same-origin-child-tab'
+    ]
+  },
+  {
+    id: 'browser-security-workshop',
+    title: 'Browser code, runtime and dependencies',
+    summary: 'A hands-on browser security workshop: inspect delivered JavaScript, follow message and stored-content flows, and load a dependency after interaction. Compare repaired controls; stored-content actions require the local Node or Docker runtime.',
+    durationMinutes: 35,
+    challengeIds: [
+      'saved-workspace',
+      'support-widget',
+      'stored-xss',
+      'on-demand-analytics'
     ]
   }
 ]

@@ -47,7 +47,7 @@ async function listen(server) {
 test('on-demand analytics requests no component until action and preserves behavior with the repaired dependency', async () => {
   const server = createServer()
   await listen(server)
-  const browser = await chromium.launch({ headless: true })
+  const browser = await chromium.launch({ headless: true, chromiumSandbox: true })
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
     const page = await context.newPage()

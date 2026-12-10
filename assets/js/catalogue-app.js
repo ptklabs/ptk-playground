@@ -1,3 +1,25 @@
+const hostingOptions = {
+  static: {
+    label: 'Static',
+    description: 'Runs on static hosting such as GitHub Pages, or locally. Browser API requirements still apply.'
+  },
+  'local-server': {
+    label: 'Local server',
+    description: 'Requires the Playground Docker container or local Node server.'
+  }
+}
+
+function hostingBadge(value) {
+  const option = hostingOptions[value]
+  if (!option) throw new Error('unknown_hosting_requirement')
+  const badge = document.createElement('span')
+  badge.className = 'badge badge--hosting'
+  badge.dataset.hosting = value
+  badge.textContent = option.label
+  badge.title = option.description
+  return badge
+}
+
 const rootUrl = new URL('../../', import.meta.url)
 const challengesUrl = new URL('catalog/challenges.json', rootUrl)
 const familiesUrl = new URL('catalog/families.json', rootUrl)
@@ -41,6 +63,7 @@ function validateChallenges(value) {
     if (challenge.targets?.repaired && !isLocalRoute(challenge.targets.repaired.route)) {
       throw new Error(`invalid_repaired_target:${challenge.id}`)
     }
+    if (!hostingOptions[challenge.hosting]) throw new Error('invalid_challenge_hosting:' + challenge.id)
     ids.add(challenge.id)
   }
   return value
@@ -73,9 +96,10 @@ function routeAwareStatus() {
   return { httpPort: 3080, httpsPort: 3443 }
 }
 
-function targetUrl(target) {
+function targetUrl(target, hosting) {
+  if (hosting === 'local-server' && !routeAwareStatus()) return null
   if (!target.runtime || target.runtime.kind !== 'route-aware-server') {
-    return new URL(target.route.replace(/^\.\//, ''), rootUrl).href
+    return new URL(target.route.replace(/^\.?\//, ''), rootUrl).href
   }
   const runtime = routeAwareStatus()
   if (!runtime) return null
@@ -85,12 +109,12 @@ function targetUrl(target) {
   return new URL(pathname, `${protocol}://${window.location.hostname}:${port}`).href
 }
 
-function targetAction(target, label, kind = 'primary') {
-  const url = targetUrl(target)
+function targetAction(target, label, kind = 'primary', hosting) {
+  const url = targetUrl(target, hosting)
   if (!url) {
     return element('a', {
       className: 'button button--secondary',
-      text: 'Run locally for DAST',
+      text: 'Run locally',
       attributes: { href: 'https://github.com/ptklabs/ptk-playground#run-the-complete-local-demo-with-docker' }
     })
   }
@@ -125,6 +149,7 @@ function challengeCard(challenge, options = {}) {
   const engines = element('div', { className: 'badge-row' })
   for (const engine of challenge.engines) engines.append(badge(engine, engine === 'IAST' || engine === 'SCA' ? 'primary' : 'default'))
   if (challenge.migrationStatus.startsWith('pending')) engines.append(badge('Migration pending', 'mixed'))
+  engines.append(hostingBadge(challenge.hosting))
   card.append(engines)
 
   if (challenge.productPreview) {
@@ -134,7 +159,7 @@ function challengeCard(challenge, options = {}) {
     card.append(preview)
   }
 
-  const actions = element('div', { className: 'challenge-card__actions' })
+  const actions = element('div', { className: 'challenge-card__actions card-actions' })
   if (options.guided && challenge.guidance?.route) {
     actions.append(element('a', {
       className: 'button',
@@ -142,9 +167,10 @@ function challengeCard(challenge, options = {}) {
       attributes: { href: new URL(challenge.guidance.route.replace(/^\.\//, ''), rootUrl).href }
     }))
   }
-  actions.append(targetAction(challenge.targets.review, challenge.targets.repaired ? 'Open review target' : 'Open lab'))
-  if (challenge.targets.repaired) actions.append(targetAction(challenge.targets.repaired, 'Open repaired control', 'secondary'))
-  card.append(actions)
+  actions.append(targetAction(challenge.targets.review, challenge.targets.repaired ? 'Open review target' : 'Open lab', 'primary', challenge.hosting))
+  if (challenge.targets.repaired && targetUrl(challenge.targets.repaired, challenge.hosting)) {
+    actions.append(targetAction(challenge.targets.repaired, 'Open repaired control', 'secondary', challenge.hosting))
+  }
 
   if (challenge.kind === 'advanced-lab') {
     const children = challenge.provenance?.derivedChallengeIds || []
@@ -164,6 +190,7 @@ function challengeCard(challenge, options = {}) {
       }))
     }
   }
+  card.append(actions)
   return card
 }
 
@@ -173,6 +200,7 @@ function exploreFilters() {
     engine: document.querySelector('[data-explore-engine]')?.value || '',
     kind: document.querySelector('[data-explore-kind]')?.value || '',
     status: document.querySelector('[data-explore-status]')?.value || '',
+    hosting: document.querySelector('[data-explore-hosting]')?.value || '',
     source: exploreSourceId
   }
 }
@@ -180,6 +208,7 @@ function exploreFilters() {
 function matchesExplore(challenge, filters) {
   if (filters.engine && !challenge.engines.includes(filters.engine)) return false
   if (filters.kind && challenge.kind !== filters.kind) return false
+  if (filters.hosting && challenge.hosting !== filters.hosting) return false
   if (filters.status === 'paired' && !challenge.targets.repaired) return false
   if (filters.status === 'compatibility' && challenge.kind !== 'advanced-lab') return false
   if (filters.status === 'automation' && !challenge.suitability.automation) return false
@@ -229,6 +258,7 @@ function bindExplore() {
     engine: params.get('engine'),
     kind: params.get('kind'),
     status: params.get('status'),
+    hosting: params.get('hosting'),
     search: params.get('search')
   }
   exploreSourceId = params.get('source') || ''
@@ -238,13 +268,14 @@ function bindExplore() {
     engine: document.querySelector('[data-explore-engine]'),
     kind: document.querySelector('[data-explore-kind]'),
     status: document.querySelector('[data-explore-status]'),
+    hosting: document.querySelector('[data-explore-hosting]'),
     search: document.querySelector('[data-explore-search]')
   }
   for (const [name, value] of Object.entries(requested)) {
     if (!value || !controls[name]) continue
     if (name === 'search' || Array.from(controls[name].options || []).some((option) => option.value === value)) controls[name].value = value
   }
-  for (const control of document.querySelectorAll('[data-explore-search], [data-explore-engine], [data-explore-kind], [data-explore-status]')) {
+  for (const control of document.querySelectorAll('[data-explore-search], [data-explore-engine], [data-explore-kind], [data-explore-status], [data-explore-hosting]')) {
     control.addEventListener(control.matches('input') ? 'input' : 'change', () => renderExplore(true))
   }
   document.querySelector('[data-explore-more]')?.addEventListener('click', () => {

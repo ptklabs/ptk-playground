@@ -104,6 +104,18 @@
         "lazy-route-module",
         "same-origin-child-tab"
       ]
+    },
+    {
+      "id": "browser-security-workshop",
+      "title": "Browser code, runtime and dependencies",
+      "summary": "A hands-on browser security workshop: inspect delivered JavaScript, follow message and stored-content flows, and load a dependency after interaction. Compare repaired controls; stored-content actions require the local Node or Docker runtime.",
+      "durationMinutes": 35,
+      "challengeIds": [
+        "saved-workspace",
+        "support-widget",
+        "stored-xss",
+        "on-demand-analytics"
+      ]
     }
   ]
 }

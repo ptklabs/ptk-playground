@@ -30,6 +30,8 @@
       text-decoration: underline;
     }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -132,7 +134,7 @@
     }
 
     const domainField = document.getElementById('domain');
-    domainField.value = getParam('domain') || 'example.com';
+    domainField.value = getParam('domain') || location.hostname;
 
     document.getElementById('prime-selected').onclick = () => {
       primeSelectedSource(domainField.value);

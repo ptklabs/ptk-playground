@@ -26,6 +26,8 @@
       text-decoration: underline;
     }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -65,7 +67,7 @@
 
     const urlField = document.getElementById('script-url');
     const log = document.getElementById('log');
-    urlField.value = getParam('url') || getHash() || 'https://cdn.attacker.example/evil.js';
+    urlField.value = getParam('url') || getHash() || 'data:text/javascript,document.body.dataset.ptkScriptLoaded=%22true%22';
 
     const baseScript = document.createElement('script');
     baseScript.id = 'reusable-script';

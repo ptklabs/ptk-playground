@@ -13,6 +13,8 @@
   <script>
     document.addEventListener('DOMContentLoaded', updateSummary);
   </script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 
 <body>
@@ -93,7 +95,7 @@ function inlineInnerHtmlFromField(fieldId, targetId) {
   if (!target || !safe) return;
   target.textContent = safe;
 })();</pre>
-        <div class="meta">Try <code class="inline">?safe=&lt;img src=x onerror=alert(1)&gt;</code> to see the difference.</div>
+        <div class="meta">Try <code class="inline">?safe=&lt;img src=data:, onerror=alert(1)&gt;</code> to see the difference.</div>
         <div class="render-target" id="inline-safe-target">Waiting for safe payload…</div>
         <script>
           (function() {

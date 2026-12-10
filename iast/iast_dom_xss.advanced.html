@@ -123,6 +123,8 @@
       text-decoration: underline;
     }
   </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/playground.svg">
 </head>
 <body>
   <a class="back-link" href="index.html">← Back to index</a>
@@ -138,7 +140,7 @@
     <h2>1. Choose and prime taint source</h2>
 
     <label for="payload-input"><strong>Payload</strong></label>
-    <textarea id="payload-input" placeholder='<img src=x onerror=alert(1)>'></textarea>
+    <textarea id="payload-input" placeholder='<img src=data:, onerror=alert(1)>'></textarea>
 
     <div id="source-selector">
       <p><strong>Active source type:</strong></p>
@@ -359,7 +361,7 @@
         return params.get('payload') || hashRaw || '';
       }
 
-      payloadInput.value = readInitialPayload() || '<img src=x onerror=alert(`dom_xss`)>';
+      payloadInput.value = readInitialPayload() || '<img src=data:, onerror=alert(`dom_xss`)>';
 
       primeSourceBtn.addEventListener('click', primeSelectedSource);
       primeAllSourcesBtn.addEventListener('click', primeAllSources);

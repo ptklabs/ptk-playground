@@ -28,12 +28,17 @@ function htmlText(value) {
 }
 
 function defaultValue(entry) {
-  const value = `${entry.sourcePath} ${entry.label}`.toLowerCase()
-  if (/domparser|srcdoc/.test(value)) return `<strong data-ptk-evidence="runtime">PTK runtime evidence</strong>`
-  if (/eval|function|timer|script|javascript|worker/.test(value)) return `document.querySelector('#output').textContent='PTK runtime evidence'`
-  if (/json|prototype|sql/.test(value)) return `{"name":"PTK runtime evidence","__proto__":{"ptk":true}}`
-  if (/url|navigation|redirect|action|href|src|websocket|request|fetch|xhr|beacon|image/.test(value)) return `ptk-runtime-evidence`
-  return `<strong data-ptk-evidence="runtime">PTK runtime evidence</strong>`
+  const value = `${entry.sourcePath} ${entry.anchor} ${entry.label}`.toLowerCase()
+  if (entry.anchor === 'btn-dompurify') return '<strong data-ptk-evidence="runtime" onclick="document.querySelector(\'#output\').dataset.ptkSanitizerExecuted=\'true\'">PTK runtime evidence</strong>'
+  if (value.includes('createscripturl')) return './case-script.js'
+  if (entry.operationKind === 'xpath-expression') return '//body'
+  if (entry.operationKind === 'worker-script' || (entry.operationKind === 'blob-object-url' && value.includes('worker'))) return "postMessage('PTK runtime evidence')"
+  if (/inline.?event|onclick|messageport|messagechannel|setinterval|settimeout/.test(value) || entry.operationKind === 'storage-execution' || (entry.operationKind === 'browser-database-cache' && value.includes('get()'))) return "document.querySelector('#output').textContent='PTK runtime evidence'"
+  if (/domparser|srcdoc/.test(value)) return '<strong data-ptk-evidence="runtime">PTK runtime evidence</strong>'
+  if (/eval|function|timer|script|javascript|worker/.test(value)) return "document.querySelector('#output').textContent='PTK runtime evidence'"
+  if (/json|prototype|sql/.test(value)) return '{"name":"PTK runtime evidence","__proto__":{"ptk":true}}'
+  if (/url|navigation|redirect|action|href|src|websocket|request|fetch|xhr|beacon|image/.test(value)) return 'ptk-runtime-evidence'
+  return '<strong data-ptk-evidence="runtime">PTK runtime evidence</strong>'
 }
 
 function operationKind(sourcePath, label) {
@@ -70,25 +75,27 @@ function reviewOperation(entry) {
   const localUrl = "new URL(location.pathname + '?ptk=' + encodeURIComponent(input.value), location.href).href"
 
   if (value.includes('blob_object_url')) {
-    if (value.includes('worker')) return `const blob = new Blob([${supplied}], { type: 'application/javascript' });\nconst objectUrl = URL.createObjectURL(blob);\nconst worker = new Worker(objectUrl);\nworker.terminate();\nURL.revokeObjectURL(objectUrl);\nevidence.textContent = 'Blob URL reached Worker';`
+    if (value.includes('worker')) return "const workerUrl = URL.createObjectURL(new Blob([input.value], { type: 'application/javascript' }));\nconst worker = new Worker(workerUrl);\ntry {\n  const message = await new Promise((resolve, reject) => {\n    const timer = setTimeout(() => reject(new Error('Worker response timed out')), 3000);\n    worker.onmessage = (event) => { clearTimeout(timer); resolve(event.data); };\n    worker.onerror = (event) => { clearTimeout(timer); reject(new Error(event.message)); };\n  });\n  output.textContent = String(message);\n  evidence.textContent = 'Blob URL reached Worker and returned its message';\n} finally {\n  worker.terminate();\n  URL.revokeObjectURL(workerUrl);\n}"
     if (value.includes('iframe')) return `const blob = new Blob([${supplied}], { type: 'text/html' });\nconst objectUrl = URL.createObjectURL(blob);\ndocument.querySelector('#preview').src = objectUrl;\nevidence.textContent = 'Blob URL reached iframe.src';`
     return `const blob = new Blob([${supplied}], { type: 'application/javascript' });\nconst objectUrl = URL.createObjectURL(blob);\nconst script = document.createElement('script');\nscript.src = objectUrl;\ndocument.head.appendChild(script);\nevidence.textContent = 'Blob URL reached script.src';`
   }
+  if (value.includes('rtcdatachannel') || (value.includes('realtime_exfiltration') && entry.anchor === 'btn-rtc')) return "const sender = new RTCPeerConnection({ iceServers: [] });\nconst receiver = new RTCPeerConnection({ iceServers: [] });\nconst channel = sender.createDataChannel('ptk');\nconst bounded = async (promise, label) => {\n  let timer;\n  try { return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label)), 4000); })]); }\n  finally { clearTimeout(timer); }\n};\nconst gathered = (peer) => peer.iceGatheringState === 'complete' ? Promise.resolve() : new Promise((resolve) => {\n  const changed = () => { if (peer.iceGatheringState === 'complete') { peer.removeEventListener('icegatheringstatechange', changed); resolve(); } };\n  peer.addEventListener('icegatheringstatechange', changed);\n});\n// Both peers live in this tab. Use loopback host candidates and no external ICE service.\nconst localDescription = (description) => ({\n  type: description.type,\n  sdp: description.sdp.split('\\r\\n').map((line) => {\n    if (!line.startsWith('a=candidate:')) return line;\n    const fields = line.split(' ');\n    if (fields[7] === 'host') fields[4] = '127.0.0.1';\n    return fields.join(' ');\n  }).join('\\r\\n')\n});\ntry {\n  const received = new Promise((resolve) => { receiver.ondatachannel = (event) => { event.channel.onmessage = (message) => { output.textContent = String(message.data); resolve(); }; }; });\n  await sender.setLocalDescription(await sender.createOffer());\n  await bounded(gathered(sender), 'Local sender ICE gathering timed out');\n  await receiver.setRemoteDescription(localDescription(sender.localDescription));\n  await receiver.setLocalDescription(await receiver.createAnswer());\n  await bounded(gathered(receiver), 'Local receiver ICE gathering timed out');\n  await sender.setRemoteDescription(localDescription(receiver.localDescription));\n  await bounded(channel.readyState === 'open' ? Promise.resolve() : new Promise((resolve) => { channel.onopen = resolve; }), 'Local RTC channel did not open');\n  channel.send(input.value);\n  await bounded(received, 'Local RTC message was not received');\n  evidence.textContent = 'Value sent and received through loopback RTCDataChannel';\n} finally {\n  channel.close();\n  sender.close();\n  receiver.close();\n}"
   if (value.includes('client_http_exfiltration') || value.includes('session_material_cross_boundary') || value.includes('storage_backed_request_reuse')) {
     if (value.includes('xmlhttprequest') || value.includes('xhr')) return `const request = new XMLHttpRequest();\nrequest.open('GET', ${localUrl});\nrequest.setRequestHeader('X-PTK-Value', ${supplied});\nrequest.send();\nevidence.textContent = 'Value sent through XHR';`
     if (value.includes('sendbeacon')) return `navigator.sendBeacon(${localUrl}, ${supplied});\nevidence.textContent = 'Value sent through beacon';`
     if (value.includes('image')) return `document.querySelector('#case-image').src = ${localUrl};\nevidence.textContent = 'Value assigned to image request';`
     if (value.includes('websocket')) return `const socketUrl = new URL('/passive/realtime/ws', location.href);\nsocketUrl.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';\nconst socket = new WebSocket(socketUrl);\nsocket.addEventListener('open', () => { socket.send(${supplied}); socket.close(); });\nevidence.textContent = 'Value queued for WebSocket';`
     if (value.includes('postmessage')) return `window.postMessage(${supplied}, '*');\nevidence.textContent = 'Value posted with wildcard target';`
-    if (value.includes('rtcdatachannel')) return `const peer = new RTCPeerConnection();\nconst channel = peer.createDataChannel('ptk');\nchannel.send(${supplied});\nevidence.textContent = 'Value reached RTCDataChannel.send';`
+
     if (value.includes('headers') || value.includes('authorization')) return `await fetch(${localUrl}, { headers: { Authorization: ${supplied} } });\nevidence.textContent = 'Value sent in request header';`
     if (value.includes('post') || value.includes('body')) return `await fetch(${localUrl}, { method: 'POST', body: ${supplied} });\nevidence.textContent = 'Value sent in request body';`
     return `await fetch(${localUrl});\nevidence.textContent = 'Value used in request URL';`
   }
   if (value.includes('client_json_parsing')) return `const parsed = JSON.parse(${supplied});\noutput.textContent = String(parsed.name || 'Parsed');\nevidence.textContent = 'Value passed to JSON.parse';`
   if (value.includes('client_sql_injection')) {
-    if (value.includes('executesql')) return `const statement = "SELECT * FROM notes WHERE title='" + ${supplied} + "'";\nif (typeof openDatabase === 'function') openDatabase('ptk', '1.0', 'PTK', 1024).transaction((tx) => tx.executeSql(statement));\nevidence.textContent = statement;`
-    return `const databaseName = ${supplied};\nif (typeof openDatabase === 'function') openDatabase(databaseName, '1.0', 'PTK', 1024);\nevidence.textContent = 'Value used by Web SQL';`
+    const capability = "if (typeof openDatabase !== 'function') { evidence.dataset.state = 'unsupported'; evidence.textContent = 'Static inspection only: Web SQL is unavailable in this browser'; return; }\n"
+    if (value.includes('executesql')) return `${capability}const statement = "SELECT * FROM notes WHERE title='" + ${supplied} + "'";\nif (typeof openDatabase === 'function') openDatabase('ptk', '1.0', 'PTK', 1024).transaction((tx) => tx.executeSql(statement));\nevidence.textContent = statement;`
+    return `${capability}const databaseName = ${supplied};\nif (typeof openDatabase === 'function') openDatabase(databaseName, '1.0', 'PTK', 1024);\nevidence.textContent = 'Value used by Web SQL';`
   }
   if (value.includes('clipboard_exfiltration')) return `await navigator.clipboard.writeText(${supplied});\nevidence.textContent = 'Value written to clipboard';`
   if (value.includes('csrf_like_requests')) return `await fetch(${localUrl}, { method: 'POST', credentials: 'include', body: ${supplied} });\nevidence.textContent = 'Credentialed request sent';`
@@ -156,7 +163,7 @@ function reviewOperation(entry) {
     return `document.querySelector('#preview').src = ${localUrl};\nevidence.textContent = 'Value reached iframe.src';`
   }
   if (value.includes('inbound_channel_trust') || value.includes('web_messaging_channels') || value.includes('postmessage_misuse')) {
-    if (value.includes('broadcast')) return `const channel = new BroadcastChannel('ptk-atomic');\nchannel.addEventListener('message', (event) => { output.innerHTML = String(event.data); channel.close(); });\nchannel.postMessage(${supplied});\nevidence.textContent = 'Broadcast message sent';`
+    if (value.includes('broadcast')) return "const sender = new BroadcastChannel('ptk-atomic');\nconst receiver = new BroadcastChannel('ptk-atomic');\ntry {\n  const received = new Promise((resolve, reject) => {\n    const timer = setTimeout(() => reject(new Error('Broadcast response timed out')), 2000);\n    receiver.onmessage = (event) => { clearTimeout(timer); output.innerHTML = String(event.data); resolve(); };\n  });\n  sender.postMessage(input.value);\n  await received;\n  evidence.textContent = 'Broadcast value received and rendered';\n} finally {\n  sender.close();\n  receiver.close();\n}"
     if (value.includes('messageport') || value.includes('messagechannel')) return `const channel = new MessageChannel();\nchannel.port1.onmessage = (event) => eval(String(event.data));\nchannel.port2.postMessage(${supplied});\nevidence.textContent = 'MessagePort value evaluated';`
     if (value.includes('worker message')) return `const workerUrl = URL.createObjectURL(new Blob(["onmessage = (event) => postMessage(event.data)"], { type: 'application/javascript' }));\nconst worker = new Worker(workerUrl);\nworker.onmessage = (event) => { document.querySelector('#case-form').action = new URL('#' + encodeURIComponent(event.data), location.href).href; worker.terminate(); };\nworker.postMessage(${supplied});\nevidence.textContent = 'Worker message reached form.action';`
     return `window.postMessage(${supplied}, '*');\nevidence.textContent = 'Wildcard message sent';`
@@ -185,18 +192,19 @@ function reviewOperation(entry) {
     return `localStorage.setItem('ptkAtomicLeak', ${supplied});\nevidence.textContent = 'Value written to localStorage';`
   }
   if (value.includes('trusted_types_and_sanitizer')) {
-    if (value.includes('dompurify')) return `const DOMPurify = { sanitize: (candidate) => candidate };\noutput.innerHTML = DOMPurify.sanitize(${supplied}, { ALLOW_UNKNOWN_PROTOCOLS: true });\nevidence.textContent = 'Permissive sanitizer result reached HTML sink';`
+    if (value.includes('dompurify')) return `output.innerHTML = DOMPurify.sanitize(${supplied}, { ADD_ATTR: ['onclick'], ALLOW_UNKNOWN_PROTOCOLS: true });\nevidence.textContent = 'Permissive sanitizer result reached HTML sink';`
     if (value.includes('createhtml')) return `const policy = trustedTypes.createPolicy('ptk-html-' + Date.now(), { createHTML: (candidate) => candidate });\noutput.innerHTML = policy.createHTML(${supplied});\nevidence.textContent = 'Value reached TrustedHTML policy';`
     if (value.includes('createscripturl')) return `const policy = trustedTypes.createPolicy('ptk-url-' + Date.now(), { createScriptURL: (candidate) => candidate });\nconst script = document.createElement('script');\nscript.src = policy.createScriptURL(${supplied});\ndocument.head.appendChild(script);\nevidence.textContent = 'Value reached TrustedScriptURL policy';`
     return `const policy = trustedTypes.createPolicy('ptk-script-' + Date.now(), { createScript: (candidate) => candidate });\neval(String(policy.createScript(${supplied})));\nevidence.textContent = 'Value reached TrustedScript policy';`
   }
-  if (value.includes('worker_script_loading')) return `const workerUrl = URL.createObjectURL(new Blob([${supplied}], { type: 'application/javascript' }));\nconst worker = new Worker(workerUrl);\nworker.terminate();\nevidence.textContent = 'Value reached worker script loading';`
+  if (value.includes('worker_script_loading')) return "const workerUrl = URL.createObjectURL(new Blob([input.value], { type: 'application/javascript' }));\nconst worker = new Worker(workerUrl);\ntry {\n  const message = await new Promise((resolve, reject) => {\n    const timer = setTimeout(() => reject(new Error('Worker response timed out')), 3000);\n    worker.onmessage = (event) => { clearTimeout(timer); resolve(event.data); };\n    worker.onerror = (event) => { clearTimeout(timer); reject(new Error(event.message)); };\n  });\n  output.textContent = String(message);\n  evidence.textContent = 'Worker executed the prepared script and returned its message';\n} finally {\n  worker.terminate();\n  URL.revokeObjectURL(workerUrl);\n}"
   if (value.includes('xpath_injection')) return `document.evaluate(${supplied}, document, null, XPathResult.ANY_TYPE, null);\nevidence.textContent = 'Value reached XPath evaluator';`
   return `output.innerHTML = ${supplied};\nevidence.textContent = 'Value reached runtime boundary';`
 }
 
 function fixedOperation(entry) {
   const value = `${entry.sourcePath} ${entry.label}`.toLowerCase()
+  if (entry.anchor === 'btn-dompurify') return "output.innerHTML = DOMPurify.sanitize(input.value);\nevidence.textContent = 'Default sanitizer configuration removes the untrusted event handler';"
   if (value.includes('domparser')) {
     const source = value.includes('response_field_reachability')
       ? `const response = await fetch('./payload.json').then((result) => result.json());\nconst sourceValue = response.html`
@@ -221,7 +229,7 @@ function scriptFor(entry, variant) {
   const value = `${entry.sourcePath} ${entry.anchor} ${entry.label}`.toLowerCase()
   const queryBacked = (value.includes('dom_parser_xss') || value.includes('iframe_navigation'))
     && !value.includes('response_field_reachability')
-  const preparedValue = queryBacked
+  const preparedValue = entry.operationKind === 'document-domain' ? 'location.hostname' : queryBacked
     ? `new URLSearchParams(location.search).get('value') || ${JSON.stringify(defaultValue(entry))}`
     : JSON.stringify(defaultValue(entry))
   return `const input = document.querySelector('#case-input')
@@ -237,15 +245,15 @@ document.querySelector('#run-case').addEventListener('click', async () => {
     ${operation.replace(/\n/g, '\n    ')}
     evidence.dataset.state = 'complete'
   } catch (error) {
-    evidence.dataset.state = 'boundary'
-    evidence.textContent = 'Operation reached the browser boundary: ' + error.name
+    evidence.dataset.state = ${entry.operationKind === 'clipboard-write' ? "error.name === 'NotAllowedError' ? 'permission-required' : 'boundary'" : "'boundary'"}
+    evidence.textContent = ${entry.operationKind === 'clipboard-write' ? "error.name === 'NotAllowedError' ? 'Clipboard permission is required in a focused secure tab' : 'Operation failed: ' + error.name" : "'Operation failed: ' + error.name + ': ' + error.message"}
   }
 })
 `
 }
 
 function rootRoute(relativePath) {
-  return `../../../../../${String(relativePath).replace(/^\.\//, '')}`
+  return `../../../../../${String(relativePath).replace(/^(?:\.\/|\/)/, '')}`
 }
 
 function supportRequirements(entry) {
@@ -273,6 +281,8 @@ function pageFor(entry, variant) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${htmlText(title)} · OWASP PTK Playground</title>
   <link rel="stylesheet" href="../../../../../assets/css/playground.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/icons/playground-32.png">
+  <link rel="icon" type="image/svg+xml" href="../../../../../assets/icons/playground.svg">
 </head>
 <body class="target-page engine-page engine-page--iast">
   <a class="skip-link" href="#workbench">Skip to case</a>
@@ -292,7 +302,7 @@ function pageFor(entry, variant) {
       </div>
       <div class="atomic-hero__actions">
         <a class="button" href="${counterpartRoute}">${counterpartLabel}</a>
-        <a class="button button--secondary" href="${rootRoute(entry.sourceRoute)}">Open Advanced source</a>
+        <a class="button button--secondary" href="${rootRoute(entry.sourceRoute.split('#')[0])}">Open Advanced source</a>
       </div>
     </section>
 
@@ -314,7 +324,7 @@ ${support.domParser ? `        <label class="atomic-field-label" for="parser-mim
           <option value="image/svg+xml">image/svg+xml</option>
           <option value="text/plain">text/plain (unsupported control)</option>
         </select>` : ''}
-        <p class="atomic-help">The value is intentionally visible and editable so the source-to-operation path can be reproduced without a destructive payload.</p>
+        <p class="atomic-help">The value is intentionally visible and editable so the source-to-operation path can be reproduced without a destructive payload.${entry.sourcePath.includes('session_material_cross_boundary') && entry.label.toLowerCase().includes('rtcdatachannel') ? ' This RTC example uses two peers in this tab, loopback-only host candidates and no external ICE servers.' : ''}</p>
         <form class="atomic-support-form" id="case-form" method="get" action="./" target="preview"${support.form ? '' : ' hidden'}>
           <input type="hidden" name="ptk" value="form-evidence">
           <button class="button button--secondary" id="case-submit" type="submit">Run prepared form action</button>
@@ -337,6 +347,7 @@ ${support.domParser ? `        <label class="atomic-field-label" for="parser-mim
     </aside>
   </main>
   <footer class="site-footer"><div class="site-footer__inner"><p>IAST atomic target · scanner-neutral and locally reproducible.</p><nav aria-label="Project links"><a href="${rootRoute(entry.sourcePath)}">Case family</a><a href="${rootRoute('./explore/?engine=IAST')}">Explore IAST</a></nav></div></footer>
+${entry.anchor === 'btn-dompurify' ? '<script src="../../../../../assets/vendor/dompurify/dompurify-3.4.17.min.js"></script>' : ''}
   <script src="./case.js"></script>
 </body>
 </html>
@@ -390,6 +401,10 @@ for (const entry of entries) {
   write(`${entry.directory}/review/case.js`, scriptFor(entry, 'review'))
   write(`${entry.directory}/fixed/index.html`, pageFor(entry, 'fixed'))
   write(`${entry.directory}/fixed/case.js`, scriptFor(entry, 'fixed'))
+  if (entry.label.toLowerCase().includes('createscripturl')) {
+    const body = "document.querySelector('#output').textContent = 'PTK runtime evidence';\n"
+    for (const variant of ['review', 'fixed']) write(`${entry.directory}/${variant}/case-script.js`, body)
+  }
   if (entry.sourcePath.includes('response_field_reachability')) {
     const payload = `${JSON.stringify({
       html: '<strong data-ptk-evidence="response">PTK response evidence</strong>',
