@@ -8,8 +8,10 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    output.textContent = input.value;
-    evidence.textContent = 'Untrusted value kept as data; executable, navigation and request boundaries use constants';
+    const response = await fetch('./payload.json').then((result) => result.json());
+    document.querySelector('#case-form').action = new URL('./', location.href).href;
+    output.textContent = response.formJavascriptAction;
+    evidence.textContent = 'Same form target sink received a constant URL';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

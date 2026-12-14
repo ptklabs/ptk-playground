@@ -8,8 +8,10 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    await navigator.clipboard.writeText(input.value);
-    evidence.textContent = 'Value written to clipboard';
+    const secret = new URLSearchParams(location.search).get('secret') || input.value;
+    await navigator.clipboard.writeText(secret);
+    output.textContent = secret;
+    evidence.textContent = 'Selected synthetic secret reached the clipboard';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = error.name === 'NotAllowedError' ? 'permission-required' : 'boundary'

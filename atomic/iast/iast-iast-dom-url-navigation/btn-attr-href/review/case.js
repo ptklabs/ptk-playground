@@ -2,14 +2,18 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "ptk-runtime-evidence"
+input.value = "test"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    document.querySelector('#case-link').href = new URL('#' + encodeURIComponent(input.value), location.href).href;
-    evidence.textContent = 'Value reached href';
+    const params = new URLSearchParams(location.search);
+    localStorage.setItem('ptkAtomicEqualLink', input.value);
+    const selected = params.get('selected') === 'storage' ? localStorage.getItem('ptkAtomicEqualLink') : (params.get('q') ?? input.value);
+    document.querySelector('#case-link').setAttribute('href', selected);
+    output.textContent = selected;
+    evidence.textContent = 'Selected value assigned to href';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

@@ -1,6 +1,6 @@
 {
-  "html": "<strong data-ptk-evidence=\"response\">PTK response evidence</strong>",
-  "htmlFragment": "<em data-ptk-evidence=\"fragment\">PTK response fragment</em>",
+  "html": "<img data-ptk-evidence=\"response\" src=\"data:image/png,invalid\" onerror=\"parent.document.querySelector('#output').dataset.ptkExecuted='true'\">",
+  "htmlFragment": "<img data-ptk-evidence=\"fragment\" src=\"data:image/png,invalid\" onerror=\"parent.document.querySelector('#output').dataset.ptkExecuted='true'\">",
   "formAction": "./?ptk=response-form",
-  "formJavascriptAction": "javascript:void(0)"
+  "formJavascriptAction": "javascript:document.querySelector('#output').dataset.ptkExecuted='true'"
 }

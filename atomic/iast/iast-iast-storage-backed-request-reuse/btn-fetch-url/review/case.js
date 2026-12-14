@@ -2,14 +2,19 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "ptk-runtime-evidence"
+input.value = "ptk_demo_session_token_from_storage"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    await fetch(new URL(location.pathname + '?ptk=' + encodeURIComponent(input.value), location.href).href);
-    evidence.textContent = 'Value used in request URL';
+    localStorage.setItem('ptkAtomicSessionForRequest', input.value);
+    const stored = localStorage.getItem('ptkAtomicSessionForRequest');
+    const requestUrl = new URL(location.pathname + '?session=' + encodeURIComponent(stored), location.href).href;
+    const response = await fetch(requestUrl);
+    if (!response.ok) throw new Error('Fetch request failed');
+    output.textContent = stored;
+    evidence.textContent = 'Stored demo session token reached a same-origin fetch URL';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

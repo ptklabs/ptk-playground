@@ -9,7 +9,8 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.textContent = 'Running…'
   try {
     output.textContent = input.value;
-    evidence.textContent = 'Untrusted value kept as data; executable, navigation and request boundaries use constants';
+    Function.apply(null, ["document.querySelector('#output').dataset.ptkSafe = 'true'"])();
+    evidence.textContent = 'Same Function.apply sink received constant code';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

@@ -2,14 +2,16 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "<strong data-ptk-evidence=\"runtime\">PTK runtime evidence</strong>"
+input.value = new URLSearchParams(location.search).get("token") || "ptk_demo_session_token_fixture"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    sessionStorage.setItem('ptkAtomicLeak', input.value);
-    evidence.textContent = 'Value written to sessionStorage';
+    const token = new URLSearchParams(location.search).get('token') ?? input.value;
+    output.textContent = token;
+    sessionStorage.setItem('ptkAtomicDemoSession', token);
+    evidence.textContent = 'Demo session token persisted in sessionStorage';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

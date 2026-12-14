@@ -2,14 +2,18 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "<strong data-ptk-evidence=\"runtime\">PTK runtime evidence</strong>"
+input.value = "<img data-ptk-evidence=\"runtime\" src=\"data:image/png,invalid\" onerror=\"parent.document.querySelector('#output').dataset.ptkExecuted='true'\">"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    output.textContent = input.value;
-    evidence.textContent = 'Value displayed as literal text';
+    localStorage.setItem('ptkAtomicSecondaryHtml', input.value);
+    const stored = localStorage.getItem('ptkAtomicSecondaryHtml');
+    const fragment = document.createRange().createContextualFragment('<p data-ptk-control="constant">Known safe markup</p>');
+    output.appendChild(fragment);
+    output.appendChild(document.createTextNode(stored));
+    evidence.textContent = 'Same appendChild sink received constant fragment; input remained text';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

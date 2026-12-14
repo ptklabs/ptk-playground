@@ -8,8 +8,12 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    output.textContent = input.value;
-    evidence.textContent = 'Untrusted value kept as data; executable, navigation and request boundaries use constants';
+    const selected = new URLSearchParams(location.search).get('destination') || input.value;
+    const frame = document.querySelector('#preview');
+    const constant = new URL('./?fixture=safe-frame', location.href).href;
+    frame.setAttribute('src', constant);
+    output.textContent = selected;
+    evidence.textContent = 'Same frame navigation setter received a constant local target';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

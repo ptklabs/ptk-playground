@@ -2,26 +2,21 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "<strong data-ptk-evidence=\"runtime\">PTK runtime evidence</strong>"
+input.value = "<img data-ptk-evidence=\"inbound\" src=\"data:image/png,invalid\" onerror=\"document.querySelector('#output').dataset.ptkExecuted='true'\">"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    const sender = new BroadcastChannel('ptk-atomic');
-    const receiver = new BroadcastChannel('ptk-atomic');
+    const receiver = new BroadcastChannel('ptk-atomic-inbound');
+    const sender = new BroadcastChannel('ptk-atomic-inbound');
     try {
-      const received = new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Broadcast response timed out')), 2000);
-        receiver.onmessage = (event) => { clearTimeout(timer); output.innerHTML = String(event.data); resolve(); };
-      });
+      const received = new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error('Broadcast message timed out')), 3000); receiver.onmessage = event => { clearTimeout(timer); resolve(event.data); }; });
       sender.postMessage(input.value);
-      await received;
-      evidence.textContent = 'Broadcast value received and rendered';
-    } finally {
-      sender.close();
-      receiver.close();
-    }
+      const inbound = await received;
+      output.innerHTML = inbound;
+      evidence.textContent = 'Inbound broadcast reached HTML interpretation';
+    } finally { receiver.close(); sender.close(); }
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

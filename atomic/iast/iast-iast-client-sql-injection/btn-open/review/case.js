@@ -2,16 +2,17 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "{\"name\":\"PTK runtime evidence\",\"__proto__\":{\"ptk\":true}}"
+input.value = "ptk-atomic-selected"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    if (typeof openDatabase !== 'function') { evidence.dataset.state = 'unsupported'; evidence.textContent = 'Static inspection only: Web SQL is unavailable in this browser'; return; }
-    const databaseName = input.value;
-    if (typeof openDatabase === 'function') openDatabase(databaseName, '1.0', 'PTK', 1024);
-    evidence.textContent = 'Value used by Web SQL';
+    if (typeof openDatabase !== 'function') { evidence.dataset.state = 'unsupported'; evidence.textContent = 'Web SQL is unavailable in this browser'; return; }
+    const selected = new URLSearchParams(location.search).get('value') || input.value;
+    const database = openDatabase(selected, '1.0', 'PTK atomic fixture', 1048576);
+    output.textContent = database.version;
+    evidence.textContent = 'Selected value chose the Web SQL database namespace';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

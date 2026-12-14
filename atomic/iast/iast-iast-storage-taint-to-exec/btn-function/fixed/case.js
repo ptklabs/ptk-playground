@@ -8,8 +8,11 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    output.textContent = input.value;
-    evidence.textContent = 'Untrusted value kept as data; executable, navigation and request boundaries use constants';
+    localStorage.setItem('ptkAtomicExecution', input.value);
+    const stored = localStorage.getItem('ptkAtomicExecution');
+    output.textContent = stored;
+    new Function("document.querySelector('#output').dataset.ptkSafe = 'true'")();
+    evidence.textContent = 'Same storage read; Function constructor received constant code';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

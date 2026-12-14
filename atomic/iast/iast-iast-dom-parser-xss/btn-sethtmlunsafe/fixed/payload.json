@@ -1,0 +1,3 @@
+{
+  "html": "<img data-ptk-evidence=\"runtime\" src=\"data:image/png,invalid\" onerror=\"document.querySelector('#output').dataset.ptkExecuted='true'\">"
+}

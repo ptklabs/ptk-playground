@@ -1,1 +1,1 @@
-document.querySelector('#output').textContent = 'PTK runtime evidence';
+document.querySelector('#output').dataset.ptkExecuted = 'true';

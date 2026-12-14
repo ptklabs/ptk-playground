@@ -46,6 +46,18 @@
       <p><strong>Use only on systems you are authorised to test.</strong> Runtime-only cases remain disabled on static hosting instead of redirecting to an assumed localhost service.</p>
     </aside>
 
+    <section class="section" id="rule-testing" aria-labelledby="rule-testing-title">
+      <div class="section-heading"><div><p class="eyebrow">IAST rule testing</p><h2 id="rule-testing-title">Test detection against known behaviour</h2><p>Public review and repaired targets provide the application truth. A scanner result is classified only for a specific build, browser, mode and completed run.</p></div></div>
+      <dl class="rule-result-grid" aria-label="IAST result classifications">
+        <div><dt>True positive</dt><dd>The unsafe behaviour occurred and the expected finding was reported.</dd></div>
+        <div><dt>False negative</dt><dd>The unsafe behaviour occurred but the expected finding was missing.</dd></div>
+        <div><dt>True negative</dt><dd>The safe control ran and the unwanted finding was absent.</dd></div>
+        <div><dt>False positive</dt><dd>The safe control ran but the unwanted finding was reported.</dd></div>
+      </dl>
+      <p><a class="button button--secondary" href="?engine=IAST&amp;kind=atomic-challenge#explore-title">Browse paired IAST cases</a></p>
+      <p>These fixtures do not by themselves establish that a scanner detects a particular issue. Unsupported browser features and incomplete runs are recorded separately from the four outcomes.</p>
+    </section>
+
     <section class="section" aria-labelledby="explore-title">
       <div class="section-heading"><div><p class="eyebrow">Filter the corpus</p><h2 id="explore-title">Find the browser behaviour you need</h2><p data-explore-summary>Loading catalogue…</p><a href="./" data-explore-source-clear hidden>Clear historical-source filter</a></div></div>
       <div class="catalogue-panel">

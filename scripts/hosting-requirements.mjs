@@ -58,6 +58,7 @@ const localAdvanced = new Set([
 ])
 
 const reviewedOperations = new Set([
+  'angular-expression',
   'xhr-request-header', 'global-eval', 'message-to-html', 'xhr-open-url',
   'append-contextual-fragment', 'json-to-eval', 'sql-string-construction',
   'xpath-expression', 'inner-html', 'cookie-assignment', 'document-write',
@@ -85,6 +86,7 @@ const reviewedOperations = new Set([
 const localFocused = new Set([
   'iast.atomic.iast-iast-client-http-exfiltration.btn-beacon',
   'iast.atomic.iast-iast-client-http-exfiltration.btn-fetch-body',
+  'iast.atomic.iast-iast-client-http-exfiltration.btn-xhr',
   'iast.atomic.iast-iast-csrf-like-requests.btn-csrf',
   'iast.atomic.iast-iast-realtime-exfiltration.btn-rtc',
   'iast.atomic.iast-iast-realtime-exfiltration.btn-ws',
@@ -97,6 +99,7 @@ const localFocused = new Set([
 // Reviewed focused identities as of 2026-11-06. New cases require a hosting review,
 // even when they reuse a known operation kind.
 const reviewedFocusedIds = new Set([
+  "iast.atomic.iast-iast-angularjs-expression-minimal.parse-expression",
   "sast.atomic.sast-ajax-request-header.arh-copy-cookie",
   "sast.atomic.sast-ajax-request-header.arh-global-eval",
   "sast.atomic.sast-ajax-request-header.arh-message-listener",
@@ -225,6 +228,7 @@ const reviewedFocusedIds = new Set([
   "sast.atomic.sast-web-message.wm-wildcard-target",
   "iast.atomic.iast-iast-blob-object-url-execution.btn-iframe-url",
   "iast.atomic.iast-iast-blob-object-url-execution.btn-script-url",
+  "iast.atomic.iast-iast-blob-object-url-execution.btn-window-url",
   "iast.atomic.iast-iast-blob-object-url-execution.btn-worker-url",
   "iast.atomic.iast-iast-client-http-exfiltration.btn-beacon",
   "iast.atomic.iast-iast-client-http-exfiltration.btn-fetch-body",
@@ -291,7 +295,9 @@ const reviewedFocusedIds = new Set([
   "iast.atomic.iast-iast-iframe-navigation.btn-src",
   "iast.atomic.iast-iast-iframe-navigation.btn-srcdoc",
   "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-innerhtml",
+  "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window",
   "iast.atomic.iast-iast-inbound-channel-trust.btn-port-eval",
+  "iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction",
   "iast.atomic.iast-iast-inbound-channel-trust.btn-worker-action",
   "iast.atomic.iast-iast-inbound-channel-trust.submit-btn",
   "iast.atomic.iast-iast-indexeddb-cache-storage.btn-cache-fetch",

@@ -27,7 +27,9 @@
     <p class="note">Use HTML for BroadcastChannel, JavaScript for MessagePort eval, and a local URL such as /api/echo for Worker form.action. Prepare the appropriate value before each action.</p>
     <input id="payload" value="<img src=data:, onerror='console.log(1)'>">
     <button id="btn-broadcast-innerhtml">BroadcastChannel → innerHTML</button>
+    <button id="btn-broadcast-window">BroadcastChannel → window.open</button>
     <button id="btn-port-eval">MessagePort → eval</button>
+    <button id="btn-port-formaction">MessagePort → button.formAction</button>
     <button id="btn-worker-action">Worker message → form.action</button>
   </div>
 
@@ -45,6 +47,8 @@
         target.innerHTML = String(event.data || '');
       };
     }
+    const windowChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('ptk-iast-inbound-window') : null;
+    if (windowChannel) windowChannel.onmessage = (event) => window.open(String(event.data || ''), '_blank');
 
     const ports = typeof MessageChannel !== 'undefined' ? new MessageChannel() : null;
     if (ports) {
@@ -53,6 +57,8 @@
       };
       ports.port2.start();
     }
+    const actionPorts = typeof MessageChannel !== 'undefined' ? new MessageChannel() : null;
+    if (actionPorts) actionPorts.port2.onmessage = (event) => { document.getElementById('submit-btn').formAction = String(event.data || ''); };
 
     let worker = null;
     if (typeof Worker === 'function') {
@@ -73,6 +79,14 @@
 
     document.getElementById('btn-port-eval').onclick = () => {
       if (ports) ports.port1.postMessage(payload());
+    };
+
+    document.getElementById('btn-broadcast-window').onclick = () => {
+      if (windowChannel) { const sender = new BroadcastChannel('ptk-iast-inbound-window'); sender.postMessage(payload()); sender.close(); }
+    };
+
+    document.getElementById('btn-port-formaction').onclick = () => {
+      if (actionPorts) actionPorts.port1.postMessage(payload());
     };
 
     document.getElementById('btn-worker-action').onclick = () => {

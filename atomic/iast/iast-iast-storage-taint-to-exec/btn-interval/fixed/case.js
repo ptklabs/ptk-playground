@@ -8,10 +8,12 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    output.textContent = input.value;
-    localStorage.removeItem('ptkAtomicLeak');
-    sessionStorage.removeItem('ptkAtomicLeak');
-    evidence.textContent = 'Sensitive value not persisted';
+    localStorage.setItem('ptkAtomicExecution', input.value);
+    const stored = localStorage.getItem('ptkAtomicExecution');
+    output.textContent = stored;
+    const timer = setInterval("document.querySelector('#output').dataset.ptkSafe = 'true'", 100);
+    setTimeout(() => clearInterval(timer), 250);
+    evidence.textContent = 'Same storage read; interval received constant code';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

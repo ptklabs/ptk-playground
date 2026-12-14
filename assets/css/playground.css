@@ -1640,6 +1640,33 @@ body[data-page="home"] .evidence-grid > article > .button {
   margin-top: 22px;
 }
 
+.rule-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.rule-result-grid > div {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.rule-result-grid dt {
+  font-weight: 800;
+}
+
+.rule-result-grid dd {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .rule-result-grid { grid-template-columns: 1fr; }
+}
+
 .challenge-card {
   position: relative;
   min-width: 0;

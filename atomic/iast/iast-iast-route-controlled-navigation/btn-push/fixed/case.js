@@ -8,8 +8,11 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    output.textContent = input.value;
-    evidence.textContent = 'Untrusted value kept as data; executable, navigation and request boundaries use constants';
+    const selected = new URLSearchParams(location.hash.slice(1)).get('route') || input.value;
+    const destination = new URL(location.pathname + '#safe-route', location.href).href;
+    history.pushState({ fixture: true }, '', destination);
+    output.textContent = selected;
+    evidence.textContent = 'Same history.pushState received a constant destination';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

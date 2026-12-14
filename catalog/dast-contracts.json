@@ -2,10 +2,10 @@
   "schema": "owasp-ptk-playground-dast-contracts/v1",
   "version": 1,
   "summary": {
-    "runtimeRoutes": 325,
+    "runtimeRoutes": 326,
     "securityTargets": 67,
     "controls": 13,
-    "infrastructureRoutes": 258
+    "infrastructureRoutes": 259
   },
   "contracts": [
     {
@@ -963,6 +963,27 @@
     {
       "id": "dast.route.assets-js-stored-xss-lab-js-cd8446a0",
       "route": "/assets/js/stored-xss-lab.js",
+      "role": "infrastructure",
+      "disposition": "runtime-support",
+      "category": "Known deployment resource",
+      "evidence": "response-resource",
+      "transport": "http",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "runtime": {
+        "kind": "route-aware-server",
+        "protocol": "http-or-https",
+        "loopbackOnly": true
+      },
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
+      "id": "dast.route.assets-vendor-angularjs-angular-min-js-c4d4e373",
+      "route": "/assets/vendor/angularjs/angular.min.js",
       "role": "infrastructure",
       "disposition": "runtime-support",
       "category": "Known deployment resource",

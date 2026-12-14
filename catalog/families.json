@@ -565,6 +565,16 @@
       ]
     },
     {
+      "id": "family.form-controlled-angularjs-expression",
+      "title": "Form-controlled AngularJS expression",
+      "engines": [
+        "IAST"
+      ],
+      "challengeIds": [
+        "iast.atomic.iast-iast-angularjs-expression-minimal.parse-expression"
+      ]
+    },
+    {
       "id": "family.frameworks",
       "title": "Frameworks",
       "engines": [
@@ -658,6 +668,7 @@
       "challengeIds": [
         "iast.atomic.iast-iast-blob-object-url-execution.btn-iframe-url",
         "iast.atomic.iast-iast-blob-object-url-execution.btn-script-url",
+        "iast.atomic.iast-iast-blob-object-url-execution.btn-window-url",
         "iast.atomic.iast-iast-blob-object-url-execution.btn-worker-url"
       ]
     },
@@ -886,7 +897,9 @@
       ],
       "challengeIds": [
         "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-innerhtml",
+        "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window",
         "iast.atomic.iast-iast-inbound-channel-trust.btn-port-eval",
+        "iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction",
         "iast.atomic.iast-iast-inbound-channel-trust.btn-worker-action",
         "iast.atomic.iast-iast-inbound-channel-trust.submit-btn"
       ]

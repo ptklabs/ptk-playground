@@ -8,7 +8,10 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    location.assign(new URL('#' + encodeURIComponent(input.value), location.href).href);
+    const selected = new URLSearchParams(location.search).get('destination') || input.value;
+    if (selected.startsWith('data:')) { const frameLocation = document.querySelector('#preview').contentWindow.location; frameLocation.assign(selected); } else { location.assign((new URLSearchParams(location.search).get('mode') === 'external' ? selected : (selected.startsWith('javascript:') ? selected : new URL(location.pathname + location.search + '#selected=' + encodeURIComponent(selected), location.href).href))); }
+    output.textContent = selected;
+    evidence.textContent = 'Query-selected client route reached the Location setter';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

@@ -9,8 +9,8 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.textContent = 'Running…'
   try {
     const response = await fetch('./payload.json').then((result) => result.json());
-    document.querySelector('#case-form').action = response.formAction;
-    evidence.textContent = 'Response field reached form.action';
+    document.querySelector('#case-form').action = response.formJavascriptAction;
+    evidence.textContent = 'Response field selected a form target';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

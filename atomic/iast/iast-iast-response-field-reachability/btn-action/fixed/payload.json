@@ -1,6 +1,6 @@
 {
-  "html": "<strong data-ptk-evidence=\"response\">PTK response evidence</strong>",
-  "htmlFragment": "<em data-ptk-evidence=\"fragment\">PTK response fragment</em>",
-  "formAction": "./?ptk=response-form",
+  "html": "<img data-ptk-evidence=\"response\" src=\"data:image/png,invalid\" onerror=\"parent.document.querySelector('#output').dataset.ptkExecuted='true'\">",
+  "htmlFragment": "<img data-ptk-evidence=\"fragment\" src=\"data:image/png,invalid\" onerror=\"parent.document.querySelector('#output').dataset.ptkExecuted='true'\">",
+  "formAction": "https://example.invalid/fixture-form-receiver",
   "formJavascriptAction": "javascript:void(0)"
 }

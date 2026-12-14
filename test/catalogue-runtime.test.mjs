@@ -50,7 +50,7 @@ test('the actual Node runtime serves every Advanced lab, family and focused back
     const targetStatusCounts = {};
     const websocketRoutes = new Set(read('catalog/dast-contracts.json').contracts.filter(c => c.transport === 'websocket').map(c => c.route));
     const canonicalTargets = read('catalog/challenges.json').challenges.flatMap(challenge => Object.values(challenge.targets).map(target => ({ id: challenge.id, route: target.route })));
-    assert.equal(canonicalTargets.length, 756);
+    assert.equal(canonicalTargets.length, 764);
     for (const target of canonicalTargets) {
       const targetUrl = new URL(target.route, origin + '/');
       if (websocketRoutes.has(targetUrl.pathname)) {

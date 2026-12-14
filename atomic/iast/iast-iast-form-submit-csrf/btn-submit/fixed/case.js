@@ -8,8 +8,13 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    output.textContent = input.value;
-    evidence.textContent = 'Value displayed as literal text';
+    const selected = new URLSearchParams(location.search).get('destination') || input.value;
+    const form = document.querySelector('#case-form');
+    form.method = 'post';
+    form.action = new URL('./?fixture=safe', location.href).href;
+    output.textContent = selected;
+    form.submit();
+    evidence.textContent = 'Same form submit used a constant same-origin target';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

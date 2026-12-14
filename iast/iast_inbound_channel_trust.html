@@ -24,7 +24,7 @@
       <p class="eyebrow">IAST case family</p>
       <h1>Inbound Channel Trust</h1>
       <p class="engine-hero__lede">Trigger one live browser runtime flow at a time and compare it with the paired repaired behavior.</p>
-      <div class="family-hero__facts" aria-label="Family summary"><span><strong>4</strong> focused cases</span><span><strong>4</strong> repaired controls</span></div>
+      <div class="family-hero__facts" aria-label="Family summary"><span><strong>6</strong> focused cases</span><span><strong>6</strong> repaired controls</span></div>
     </section>
     <aside class="notice notice--engine" aria-label="How to use this family">
       <span class="notice__icon" aria-hidden="true">↯</span>
@@ -42,8 +42,17 @@
           <a class="button button--secondary" href="../atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-innerhtml/fixed/">Open repaired control</a>
         </div>
       </article>
-      <article class="family-case-card" data-challenge-id="iast.atomic.iast-iast-inbound-channel-trust.btn-port-eval">
+      <article class="family-case-card" data-challenge-id="iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window">
         <div class="family-case-card__meta"><span>Case 02</span><span>inbound channel</span></div>
+        <h2>BroadcastChannel → window.open</h2>
+        <p>Run this browser-security case independently, then compare it with the behavior-preserving repaired control.</p>
+        <div class="button-row">
+          <a class="button" href="../atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/review/">Open review target</a>
+          <a class="button button--secondary" href="../atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/fixed/">Open repaired control</a>
+        </div>
+      </article>
+      <article class="family-case-card" data-challenge-id="iast.atomic.iast-iast-inbound-channel-trust.btn-port-eval">
+        <div class="family-case-card__meta"><span>Case 03</span><span>inbound channel</span></div>
         <h2>MessagePort → eval</h2>
         <p>Run this browser-security case independently, then compare it with the behavior-preserving repaired control.</p>
         <div class="button-row">
@@ -51,8 +60,17 @@
           <a class="button button--secondary" href="../atomic/iast/iast-iast-inbound-channel-trust/btn-port-eval/fixed/">Open repaired control</a>
         </div>
       </article>
+      <article class="family-case-card" data-challenge-id="iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction">
+        <div class="family-case-card__meta"><span>Case 04</span><span>inbound channel</span></div>
+        <h2>MessagePort → button.formAction</h2>
+        <p>Run this browser-security case independently, then compare it with the behavior-preserving repaired control.</p>
+        <div class="button-row">
+          <a class="button" href="../atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/review/">Open review target</a>
+          <a class="button button--secondary" href="../atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/fixed/">Open repaired control</a>
+        </div>
+      </article>
       <article class="family-case-card" data-challenge-id="iast.atomic.iast-iast-inbound-channel-trust.btn-worker-action">
-        <div class="family-case-card__meta"><span>Case 03</span><span>inbound channel</span></div>
+        <div class="family-case-card__meta"><span>Case 05</span><span>inbound channel</span></div>
         <h2>Worker message → form.action</h2>
         <p>Run this browser-security case independently, then compare it with the behavior-preserving repaired control.</p>
         <div class="button-row">
@@ -61,7 +79,7 @@
         </div>
       </article>
       <article class="family-case-card" data-challenge-id="iast.atomic.iast-iast-inbound-channel-trust.submit-btn">
-        <div class="family-case-card__meta"><span>Case 04</span><span>inbound channel</span></div>
+        <div class="family-case-card__meta"><span>Case 06</span><span>inbound channel</span></div>
         <h2>Submit</h2>
         <p>Run this browser-security case independently, then compare it with the behavior-preserving repaired control.</p>
         <div class="button-row">

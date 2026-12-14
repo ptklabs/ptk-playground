@@ -3,10 +3,22 @@
   "version": 1,
   "generatedFrom": "catalog/source-ledger.json",
   "summary": {
-    "challenges": 149,
-    "pairedTargets": 298
+    "challenges": 153,
+    "pairedTargets": 306
   },
   "challenges": [
+    {
+      "id": "iast.atomic.iast-iast-angularjs-expression-minimal.parse-expression",
+      "title": "Parse expression",
+      "sourceId": "file.iast-iast-angularjs-expression-minimal-b3c01f1f7f",
+      "sourcePath": "iast/iast_angularjs_expression_minimal.html",
+      "sourceRoute": "/iast/iast_angularjs_expression_minimal.html#parse-expression",
+      "sourceScenarioId": "source.iast-iast-angularjs-expression-minimal-b3c01f1f7f.parse-expression",
+      "sourceAnchor": "parse-expression",
+      "operationKind": "angular-expression",
+      "reviewRoute": "./atomic/iast/iast-iast-angularjs-expression-minimal/parse-expression/review/",
+      "repairedRoute": "./atomic/iast/iast-iast-angularjs-expression-minimal/parse-expression/fixed/"
+    },
     {
       "id": "iast.atomic.iast-iast-blob-object-url-execution.btn-iframe-url",
       "title": "Create object URL and assign to iframe.src",
@@ -30,6 +42,18 @@
       "operationKind": "blob-object-url",
       "reviewRoute": "./atomic/iast/iast-iast-blob-object-url-execution/btn-script-url/review/",
       "repairedRoute": "./atomic/iast/iast-iast-blob-object-url-execution/btn-script-url/fixed/"
+    },
+    {
+      "id": "iast.atomic.iast-iast-blob-object-url-execution.btn-window-url",
+      "title": "Create object URL and open a window",
+      "sourceId": "file.iast-iast-blob-object-url-execution-advanced-81a12c181e",
+      "sourcePath": "iast/iast_blob_object_url_execution.html",
+      "sourceRoute": "/iast/iast_blob_object_url_execution.advanced.html#btn-window-url",
+      "sourceScenarioId": "source.iast-iast-blob-object-url-execution-28a6183370.btn-window-url",
+      "sourceAnchor": "btn-window-url",
+      "operationKind": "blob-object-url",
+      "reviewRoute": "./atomic/iast/iast-iast-blob-object-url-execution/btn-window-url/review/",
+      "repairedRoute": "./atomic/iast/iast-iast-blob-object-url-execution/btn-window-url/fixed/"
     },
     {
       "id": "iast.atomic.iast-iast-blob-object-url-execution.btn-worker-url",
@@ -824,6 +848,18 @@
       "repairedRoute": "./atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-innerhtml/fixed/"
     },
     {
+      "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window",
+      "title": "BroadcastChannel → window.open",
+      "sourceId": "file.iast-iast-inbound-channel-trust-advanced-4162a51692",
+      "sourcePath": "iast/iast_inbound_channel_trust.html",
+      "sourceRoute": "/iast/iast_inbound_channel_trust.advanced.html#btn-broadcast-window",
+      "sourceScenarioId": "source.iast-iast-inbound-channel-trust-b7cdfebd0b.btn-broadcast-window",
+      "sourceAnchor": "btn-broadcast-window",
+      "operationKind": "inbound-channel",
+      "reviewRoute": "./atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/review/",
+      "repairedRoute": "./atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/fixed/"
+    },
+    {
       "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-eval",
       "title": "MessagePort → eval",
       "sourceId": "file.iast-iast-inbound-channel-trust-advanced-4162a51692",
@@ -834,6 +870,18 @@
       "operationKind": "inbound-channel",
       "reviewRoute": "./atomic/iast/iast-iast-inbound-channel-trust/btn-port-eval/review/",
       "repairedRoute": "./atomic/iast/iast-iast-inbound-channel-trust/btn-port-eval/fixed/"
+    },
+    {
+      "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction",
+      "title": "MessagePort → button.formAction",
+      "sourceId": "file.iast-iast-inbound-channel-trust-advanced-4162a51692",
+      "sourcePath": "iast/iast_inbound_channel_trust.html",
+      "sourceRoute": "/iast/iast_inbound_channel_trust.advanced.html#btn-port-formaction",
+      "sourceScenarioId": "source.iast-iast-inbound-channel-trust-b7cdfebd0b.btn-port-formaction",
+      "sourceAnchor": "btn-port-formaction",
+      "operationKind": "inbound-channel",
+      "reviewRoute": "./atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/review/",
+      "repairedRoute": "./atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/fixed/"
     },
     {
       "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-worker-action",

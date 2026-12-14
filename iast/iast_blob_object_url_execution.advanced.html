@@ -30,6 +30,7 @@
     <input id="iframeMarkup" value="<h1>ptk-objecturl-frame</h1>">
     <button id="btn-script-url">Create object URL and assign to script.src</button>
     <button id="btn-iframe-url">Create object URL and assign to iframe.src</button>
+    <button id="btn-window-url">Create object URL and open a window</button>
     <button id="btn-worker-url">Create object URL and pass to Worker()</button>
   </div>
 
@@ -53,6 +54,11 @@
     document.getElementById('btn-iframe-url').onclick = () => {
       const url = blobUrlForText(document.getElementById('iframeMarkup').value, 'text/html');
       document.getElementById('target-frame').src = url;
+    };
+
+    document.getElementById('btn-window-url').onclick = () => {
+      const url = blobUrlForText(document.getElementById('iframeMarkup').value, 'text/html');
+      window.open(url, '_blank');
     };
 
     document.getElementById('btn-worker-url').onclick = () => {

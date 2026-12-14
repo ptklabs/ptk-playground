@@ -270,7 +270,7 @@ test('SAST and IAST family URLs list unique atomics while retaining combined Adv
 test('every classified historical IAST assertion has a separate generated review and repaired target', () => {
   assert.equal(atomicIast.schema, 'owasp-ptk-playground-atomic-iast/v1')
   const expected = sourceLedger.sources
-    .filter((source) => source.role === 'legacy-aggregate' && source.path.startsWith('iast/'))
+    .filter((source) => (source.role === 'legacy-aggregate' && source.path.startsWith('iast/')) || source.path === 'iast/iast_angularjs_expression_minimal.html')
     .flatMap((source) => (source.scenarios || []).filter((scenario) => scenario.role === 'assertion'))
   assert.equal(atomicIast.summary.challenges, expected.length)
   assert.equal(atomicIast.summary.pairedTargets, expected.length * 2)
@@ -287,7 +287,8 @@ test('every classified historical IAST assertion has a separate generated review
     assert.notEqual(reviewScript, repairedScript, `review/control scripts are identical: ${challenge.id}`)
     assert.doesNotThrow(() => new vm.Script(reviewScript, { filename: `${challenge.id}:review` }))
     assert.doesNotThrow(() => new vm.Script(repairedScript, { filename: `${challenge.id}:fixed` }))
-    assert.doesNotMatch(reviewScript + repairedScript, /https?:\/\//i, `generated IAST case has an external URL: ${challenge.id}`)
+    // Reserved .invalid destinations are inert test values; the browser harness rejects actual outside requests.
+    assert.doesNotMatch((reviewScript + repairedScript).replace(/https?:\/\/example\.invalid\b/gi, ''), /https?:\/\//i, `generated IAST case has an unreviewed external URL: ${challenge.id}`)
   }
 })
 

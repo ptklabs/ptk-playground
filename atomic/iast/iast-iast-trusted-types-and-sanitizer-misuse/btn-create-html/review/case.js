@@ -2,15 +2,16 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "<strong data-ptk-evidence=\"runtime\">PTK runtime evidence</strong>"
+input.value = new URLSearchParams(location.search).get("value") || "<img data-ptk-evidence=\"policy\" src=\"data:image/png,invalid\" onerror=\"document.querySelector('#output').dataset.ptkExecuted='true'\">"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
+    const selected = new URLSearchParams(location.search).get('value') ?? input.value;
     const policy = trustedTypes.createPolicy('ptk-html-' + Date.now(), { createHTML: (candidate) => candidate });
-    output.innerHTML = policy.createHTML(input.value);
-    evidence.textContent = 'Value reached TrustedHTML policy';
+    output.innerHTML = policy.createHTML(selected);
+    evidence.textContent = 'Query HTML passed through an identity policy';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

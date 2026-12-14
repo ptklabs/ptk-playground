@@ -8,8 +8,10 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    output.textContent = input.value;
-    evidence.textContent = 'Untrusted value kept as data; executable, navigation and request boundaries use constants';
+    const secret = new URLSearchParams(location.search).get('secret') || input.value;
+    await navigator.clipboard.writeText('fixture-ready');
+    output.textContent = secret;
+    evidence.textContent = 'Same clipboard API received constant public text';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = error.name === 'NotAllowedError' ? 'permission-required' : 'boundary'

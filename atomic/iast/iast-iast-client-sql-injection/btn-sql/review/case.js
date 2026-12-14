@@ -2,16 +2,18 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "{\"name\":\"PTK runtime evidence\",\"__proto__\":{\"ptk\":true}}"
+input.value = "' OR '1'='1"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    if (typeof openDatabase !== 'function') { evidence.dataset.state = 'unsupported'; evidence.textContent = 'Static inspection only: Web SQL is unavailable in this browser'; return; }
-    const statement = "SELECT * FROM notes WHERE title='" + input.value + "'";
-    if (typeof openDatabase === 'function') openDatabase('ptk', '1.0', 'PTK', 1024).transaction((tx) => tx.executeSql(statement));
-    evidence.textContent = statement;
+    if (typeof openDatabase !== 'function') { evidence.dataset.state = 'unsupported'; evidence.textContent = 'Web SQL is unavailable in this browser'; return; }
+    const selected = new URLSearchParams(location.search).get('value') || input.value;
+    const database = openDatabase('ptk-atomic-sql', '1.0', 'PTK atomic fixture', 1048576);
+    const titles = await new Promise((resolve, reject) => { let rows = []; database.transaction(tx => { tx.executeSql('CREATE TABLE IF NOT EXISTS notes (title TEXT)'); tx.executeSql('DELETE FROM notes'); tx.executeSql('INSERT INTO notes (title) VALUES (?)', ['public']); tx.executeSql('INSERT INTO notes (title) VALUES (?)', ['private']); tx.executeSql("SELECT title FROM notes WHERE title='" + selected + "'", [], (_tx, result) => { rows = Array.from({ length: result.rows.length }, (_, index) => result.rows.item(index).title); }); }, reject, () => resolve(rows)); });
+    output.textContent = titles.join(',');
+    evidence.textContent = 'Selected value changed the Web SQL query result';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

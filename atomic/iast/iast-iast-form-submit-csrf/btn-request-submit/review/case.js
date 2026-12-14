@@ -8,9 +8,14 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    document.querySelector('#case-form').action = new URL('#' + encodeURIComponent(input.value), location.href).href;
-    evidence.textContent = 'Value reached form submission';
-    document.querySelector('#case-form').requestSubmit();
+    const selected = new URLSearchParams(location.search).get('destination') || input.value;
+    const form = document.querySelector('#case-form');
+    form.method = 'post';
+    form.action = selected;
+    document.querySelector('#case-submit').formAction = selected;
+    output.textContent = selected;
+    form.requestSubmit(document.querySelector('#case-submit'));
+    evidence.textContent = 'Query-selected form target was submitted';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

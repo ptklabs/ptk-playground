@@ -285,6 +285,7 @@ const routeMap = new Map([
   ["/assets/vendor/jquery/jquery-3.4.1.min.js", playgroundFileResponse("assets/vendor/jquery/jquery-3.4.1.min.js", { contentType: "application/javascript; charset=utf-8" })],
   ["/assets/vendor/jquery/jquery-3.7.1.min.js", playgroundFileResponse("assets/vendor/jquery/jquery-3.7.1.min.js", { contentType: "application/javascript; charset=utf-8" })],
   ["/assets/vendor/dompurify/dompurify-3.4.17.min.js", playgroundFileResponse("assets/vendor/dompurify/dompurify-3.4.17.min.js", { contentType: "application/javascript; charset=utf-8" })],
+  ["/assets/vendor/angularjs/angular.min.js", playgroundFileResponse("assets/vendor/angularjs/angular.min.js", { contentType: "application/javascript; charset=utf-8" })],
   ["/assets/vendor/underscore/underscore-1.13.6.min.js", playgroundFileResponse("assets/vendor/underscore/underscore-1.13.6.min.js", { contentType: "application/javascript; charset=utf-8" })],
   ["/passive/header_disclosure_canary.html", fileResponse("header_disclosure_canary.html")],
   ["/passive/assets/header-disclosure-canary.js", fileResponse("header_disclosure_canary.js", { contentType: "application/javascript; charset=utf-8" })],

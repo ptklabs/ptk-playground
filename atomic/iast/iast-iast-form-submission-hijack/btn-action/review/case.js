@@ -8,8 +8,10 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    document.querySelector('#case-form').action = new URL('#' + encodeURIComponent(input.value), location.href).href;
-    evidence.textContent = 'Value reached form.action';
+    const selected = new URLSearchParams(location.search).get('destination') || input.value;
+    document.querySelector('#case-form').action = selected;
+    output.textContent = selected;
+    evidence.textContent = 'Query-selected destination reached the form target';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

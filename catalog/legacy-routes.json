@@ -2,8 +2,8 @@
   "schema": "owasp-ptk-playground-legacy-routes/v1",
   "version": 1,
   "summary": {
-    "routes": 1623,
-    "runtimeRoutes": 325
+    "routes": 1654,
+    "runtimeRoutes": 326
   },
   "routes": [
     {
@@ -423,6 +423,15 @@
       ]
     },
     {
+      "path": "/assets/vendor/angularjs/angular.min.js",
+      "kinds": [
+        "route-aware-runtime"
+      ],
+      "owners": [
+        "passive/server.mjs"
+      ]
+    },
+    {
       "path": "/assets/vendor/dompurify/dompurify-3.4.17.min.js",
       "kinds": [
         "route-aware-runtime"
@@ -456,6 +465,42 @@
       ],
       "owners": [
         "passive/server.mjs"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-angularjs-expression-minimal/parse-expression/fixed/",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-angularjs-expression-minimal-parse-expression-fixed-index-895ac4459d"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-angularjs-expression-minimal/parse-expression/fixed/index.html",
+      "kinds": [
+        "source-file"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-angularjs-expression-minimal-parse-expression-fixed-index-895ac4459d"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-angularjs-expression-minimal/parse-expression/review/",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-angularjs-expression-minimal-parse-expression-review-index-4be161922f"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-angularjs-expression-minimal/parse-expression/review/index.html",
+      "kinds": [
+        "source-file"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-angularjs-expression-minimal-parse-expression-review-index-4be161922f"
       ]
     },
     {
@@ -528,6 +573,42 @@
       ],
       "owners": [
         "file.atomic-iast-iast-iast-blob-object-url-execution-btn-script-url-review-index-cdfeec1259"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-blob-object-url-execution/btn-window-url/fixed/",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-blob-object-url-execution-btn-window-url-fixed-index-c3b533b641"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-blob-object-url-execution/btn-window-url/fixed/index.html",
+      "kinds": [
+        "source-file"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-blob-object-url-execution-btn-window-url-fixed-index-c3b533b641"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-blob-object-url-execution/btn-window-url/review/",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-blob-object-url-execution-btn-window-url-review-index-bb60eaa4b0"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-blob-object-url-execution/btn-window-url/review/index.html",
+      "kinds": [
+        "source-file"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-blob-object-url-execution-btn-window-url-review-index-bb60eaa4b0"
       ]
     },
     {
@@ -2907,6 +2988,42 @@
       ]
     },
     {
+      "path": "/atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/fixed/",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-inbound-channel-trust-btn-broadcast-window-fixed-index-5865dda05d"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/fixed/index.html",
+      "kinds": [
+        "source-file"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-inbound-channel-trust-btn-broadcast-window-fixed-index-5865dda05d"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/review/",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-inbound-channel-trust-btn-broadcast-window-review-index-e45e6a6027"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/review/index.html",
+      "kinds": [
+        "source-file"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-inbound-channel-trust-btn-broadcast-window-review-index-e45e6a6027"
+      ]
+    },
+    {
       "path": "/atomic/iast/iast-iast-inbound-channel-trust/btn-port-eval/fixed/",
       "kinds": [
         "source"
@@ -2940,6 +3057,42 @@
       ],
       "owners": [
         "file.atomic-iast-iast-iast-inbound-channel-trust-btn-port-eval-review-index-7933cac968"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/fixed/",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-inbound-channel-trust-btn-port-formaction-fixed-index-50bf574c1e"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/fixed/index.html",
+      "kinds": [
+        "source-file"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-inbound-channel-trust-btn-port-formaction-fixed-index-50bf574c1e"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/review/",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-inbound-channel-trust-btn-port-formaction-review-index-3e3b57852c"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/review/index.html",
+      "kinds": [
+        "source-file"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-inbound-channel-trust-btn-port-formaction-review-index-3e3b57852c"
       ]
     },
     {
@@ -3573,6 +3726,15 @@
       ]
     },
     {
+      "path": "/atomic/iast/iast-iast-postmessage-misuse/btn-postmessage-cross/fixed/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-postmessage-misuse-btn-postmessage-cross-fixed-receiver-169ba9717b"
+      ]
+    },
+    {
       "path": "/atomic/iast/iast-iast-postmessage-misuse/btn-postmessage-cross/review/",
       "kinds": [
         "source"
@@ -3588,6 +3750,15 @@
       ],
       "owners": [
         "file.atomic-iast-iast-iast-postmessage-misuse-btn-postmessage-cross-review-index-35077e0641"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-postmessage-misuse/btn-postmessage-cross/review/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-postmessage-misuse-btn-postmessage-cross-review-receiver-c0d3efb9b7"
       ]
     },
     {
@@ -3609,6 +3780,15 @@
       ]
     },
     {
+      "path": "/atomic/iast/iast-iast-postmessage-misuse/btn-postmessage/fixed/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-postmessage-misuse-btn-postmessage-fixed-receiver-c640df8a94"
+      ]
+    },
+    {
       "path": "/atomic/iast/iast-iast-postmessage-misuse/btn-postmessage/review/",
       "kinds": [
         "source"
@@ -3624,6 +3804,15 @@
       ],
       "owners": [
         "file.atomic-iast-iast-iast-postmessage-misuse-btn-postmessage-review-index-407eaa6a30"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-postmessage-misuse/btn-postmessage/review/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-postmessage-misuse-btn-postmessage-review-receiver-e55eaefc69"
       ]
     },
     {
@@ -3717,6 +3906,15 @@
       ]
     },
     {
+      "path": "/atomic/iast/iast-iast-realtime-exfiltration/btn-rtc/fixed/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-realtime-exfiltration-btn-rtc-fixed-receiver-28e45f0b42"
+      ]
+    },
+    {
       "path": "/atomic/iast/iast-iast-realtime-exfiltration/btn-rtc/review/",
       "kinds": [
         "source"
@@ -3732,6 +3930,15 @@
       ],
       "owners": [
         "file.atomic-iast-iast-iast-realtime-exfiltration-btn-rtc-review-index-03f774aa1c"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-realtime-exfiltration/btn-rtc/review/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-realtime-exfiltration-btn-rtc-review-receiver-475514d0ea"
       ]
     },
     {
@@ -4761,6 +4968,15 @@
       ]
     },
     {
+      "path": "/atomic/iast/iast-iast-session-material-cross-boundary-exfiltration/btn-post-cross/fixed/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-session-material-cross-boundary-exfiltration-btn-post-cros-0c1f787459"
+      ]
+    },
+    {
       "path": "/atomic/iast/iast-iast-session-material-cross-boundary-exfiltration/btn-post-cross/review/",
       "kinds": [
         "source"
@@ -4776,6 +4992,15 @@
       ],
       "owners": [
         "file.atomic-iast-iast-iast-session-material-cross-boundary-exfiltration-btn-post-cros-907a2fad30"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-session-material-cross-boundary-exfiltration/btn-post-cross/review/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-session-material-cross-boundary-exfiltration-btn-post-cros-ce608044a1"
       ]
     },
     {
@@ -4797,6 +5022,15 @@
       ]
     },
     {
+      "path": "/atomic/iast/iast-iast-session-material-cross-boundary-exfiltration/btn-post-star/fixed/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-session-material-cross-boundary-exfiltration-btn-post-star-03e505493a"
+      ]
+    },
+    {
       "path": "/atomic/iast/iast-iast-session-material-cross-boundary-exfiltration/btn-post-star/review/",
       "kinds": [
         "source"
@@ -4812,6 +5046,15 @@
       ],
       "owners": [
         "file.atomic-iast-iast-iast-session-material-cross-boundary-exfiltration-btn-post-star-9daaaa60c2"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-session-material-cross-boundary-exfiltration/btn-post-star/review/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-session-material-cross-boundary-exfiltration-btn-post-star-035cd5d2aa"
       ]
     },
     {
@@ -4833,6 +5076,15 @@
       ]
     },
     {
+      "path": "/atomic/iast/iast-iast-session-material-cross-boundary-exfiltration/btn-rtc/fixed/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-session-material-cross-boundary-exfiltration-btn-rtc-fixed-d69dee18e3"
+      ]
+    },
+    {
       "path": "/atomic/iast/iast-iast-session-material-cross-boundary-exfiltration/btn-rtc/review/",
       "kinds": [
         "source"
@@ -4848,6 +5100,15 @@
       ],
       "owners": [
         "file.atomic-iast-iast-iast-session-material-cross-boundary-exfiltration-btn-rtc-revie-e1e39e5d76"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-session-material-cross-boundary-exfiltration/btn-rtc/review/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-session-material-cross-boundary-exfiltration-btn-rtc-revie-08f7a3bae3"
       ]
     },
     {
@@ -5661,6 +5922,15 @@
       ]
     },
     {
+      "path": "/atomic/iast/iast-iast-web-messaging-channels/btn-port/fixed/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-web-messaging-channels-btn-port-fixed-receiver-cb945873be"
+      ]
+    },
+    {
       "path": "/atomic/iast/iast-iast-web-messaging-channels/btn-port/review/",
       "kinds": [
         "source"
@@ -5676,6 +5946,15 @@
       ],
       "owners": [
         "file.atomic-iast-iast-iast-web-messaging-channels-btn-port-review-index-8a4415ca8d"
+      ]
+    },
+    {
+      "path": "/atomic/iast/iast-iast-web-messaging-channels/btn-port/review/receiver.html",
+      "kinds": [
+        "source"
+      ],
+      "owners": [
+        "file.atomic-iast-iast-iast-web-messaging-channels-btn-port-review-receiver-8eb86643b0"
       ]
     },
     {

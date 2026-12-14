@@ -8,8 +8,10 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    eval(input.value);
-    evidence.textContent = 'Value evaluated';
+    localStorage.setItem('ptkAtomicExecution', input.value);
+    const stored = localStorage.getItem('ptkAtomicExecution');
+    eval(stored);
+    evidence.textContent = 'Storage value evaluated';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

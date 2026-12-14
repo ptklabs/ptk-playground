@@ -8,8 +8,12 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    window.open(new URL('#' + encodeURIComponent(input.value), location.href).href, '_blank');
-    evidence.textContent = 'Value reached window.open';
+    const selected = new URLSearchParams(location.search).get('destination') || input.value;
+    const target = new URLSearchParams(location.search).get('mode') === 'external' || selected.startsWith('javascript:') || selected.startsWith('data:') ? selected : new URL(location.pathname + location.search + '#selected=' + encodeURIComponent(selected), location.href).href;
+    const opened = window.open(target, selected.startsWith('data:') ? 'preview' : '_blank');
+    if (!opened) throw new Error('Popup blocked');
+    output.textContent = selected;
+    evidence.textContent = 'Query-selected destination reached window.open';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

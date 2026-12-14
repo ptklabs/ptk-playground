@@ -3,8 +3,8 @@
   "version": 2,
   "generatedFrom": "catalog/challenges.json",
   "summary": {
-    "challenges": 439,
-    "targets": 756
+    "challenges": 443,
+    "targets": 764
   },
   "targets": [
     {
@@ -1255,6 +1255,26 @@
       "route": "./atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-innerhtml/fixed/"
     },
     {
+      "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window.review",
+      "challengeId": "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window",
+      "variant": "review",
+      "title": "BroadcastChannel → window.open review target",
+      "engines": [
+        "IAST"
+      ],
+      "route": "./atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/review/"
+    },
+    {
+      "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window.repaired",
+      "challengeId": "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window",
+      "variant": "repaired",
+      "title": "BroadcastChannel → window.open repaired control",
+      "engines": [
+        "IAST"
+      ],
+      "route": "./atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/fixed/"
+    },
+    {
       "id": "iast.atomic.iast-iast-web-messaging-channels.btn-broadcast.review",
       "challengeId": "iast.atomic.iast-iast-web-messaging-channels.btn-broadcast",
       "variant": "review",
@@ -1713,6 +1733,26 @@
         "IAST"
       ],
       "route": "./atomic/iast/iast-iast-blob-object-url-execution/btn-script-url/fixed/"
+    },
+    {
+      "id": "iast.atomic.iast-iast-blob-object-url-execution.btn-window-url.review",
+      "challengeId": "iast.atomic.iast-iast-blob-object-url-execution.btn-window-url",
+      "variant": "review",
+      "title": "Create object URL and open a window review target",
+      "engines": [
+        "IAST"
+      ],
+      "route": "./atomic/iast/iast-iast-blob-object-url-execution/btn-window-url/review/"
+    },
+    {
+      "id": "iast.atomic.iast-iast-blob-object-url-execution.btn-window-url.repaired",
+      "challengeId": "iast.atomic.iast-iast-blob-object-url-execution.btn-window-url",
+      "variant": "repaired",
+      "title": "Create object URL and open a window repaired control",
+      "engines": [
+        "IAST"
+      ],
+      "route": "./atomic/iast/iast-iast-blob-object-url-execution/btn-window-url/fixed/"
     },
     {
       "id": "iast.atomic.iast-iast-blob-object-url-execution.btn-worker-url.review",
@@ -4943,6 +4983,26 @@
       "route": "./atomic/iast/iast-iast-web-messaging-channels/btn-port/fixed/"
     },
     {
+      "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction.review",
+      "challengeId": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction",
+      "variant": "review",
+      "title": "MessagePort → button.formAction review target",
+      "engines": [
+        "IAST"
+      ],
+      "route": "./atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/review/"
+    },
+    {
+      "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction.repaired",
+      "challengeId": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction",
+      "variant": "repaired",
+      "title": "MessagePort → button.formAction repaired control",
+      "engines": [
+        "IAST"
+      ],
+      "route": "./atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/fixed/"
+    },
+    {
       "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-eval.review",
       "challengeId": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-eval",
       "variant": "review",
@@ -5221,6 +5281,26 @@
         "IAST"
       ],
       "route": "./atomic/iast/iast-iast-dom-xss-secondary-sources/btn-outer/fixed/"
+    },
+    {
+      "id": "iast.atomic.iast-iast-angularjs-expression-minimal.parse-expression.review",
+      "challengeId": "iast.atomic.iast-iast-angularjs-expression-minimal.parse-expression",
+      "variant": "review",
+      "title": "Parse expression review target",
+      "engines": [
+        "IAST"
+      ],
+      "route": "./atomic/iast/iast-iast-angularjs-expression-minimal/parse-expression/review/"
+    },
+    {
+      "id": "iast.atomic.iast-iast-angularjs-expression-minimal.parse-expression.repaired",
+      "challengeId": "iast.atomic.iast-iast-angularjs-expression-minimal.parse-expression",
+      "variant": "repaired",
+      "title": "Parse expression repaired control",
+      "engines": [
+        "IAST"
+      ],
+      "route": "./atomic/iast/iast-iast-angularjs-expression-minimal/parse-expression/fixed/"
     },
     {
       "id": "dast.route.passive-cases-headers-powered-by-html-cbf717ea.review",

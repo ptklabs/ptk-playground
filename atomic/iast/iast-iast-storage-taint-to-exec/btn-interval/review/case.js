@@ -8,9 +8,11 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    const timer = setInterval(input.value, 100);
+    localStorage.setItem('ptkAtomicExecution', input.value);
+    const stored = localStorage.getItem('ptkAtomicExecution');
+    const timer = setInterval(stored, 100);
     setTimeout(() => clearInterval(timer), 250);
-    evidence.textContent = 'String interval scheduled';
+    evidence.textContent = 'Storage value reached string interval';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

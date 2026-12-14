@@ -9,12 +9,10 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.textContent = 'Running…'
   try {
     const response = await fetch('./payload.json').then((result) => result.json());
-    const sourceValue = response.html;
-    const mime = document.querySelector('#parser-mime')?.value || 'text/html';
-    const cleanMarkup = mime === 'image/svg+xml' ? '<svg><text>Known safe markup</text></svg>' : '<p>Known safe markup</p>';
-    new DOMParser().parseFromString(cleanMarkup, mime);
-    output.textContent = sourceValue;
-    evidence.textContent = 'Same parser invoked with constant markup; untrusted value stayed text';
+    const parsed = new DOMParser().parseFromString('<p data-ptk-control="constant">Known safe markup</p>', 'text/html');
+    output.replaceChildren(document.importNode(parsed.body.firstElementChild, true));
+    output.appendChild(document.createTextNode(response.html));
+    evidence.textContent = 'Same DOMParser received constant markup; response remained text';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

@@ -2,15 +2,21 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "document.querySelector('#output').textContent='PTK runtime evidence'"
+input.value = new URLSearchParams(location.search).get("value") || "document.querySelector('#output').textContent='PTK runtime evidence'"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    const request = indexedDB.open('ptk-atomic', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('values');
-    request.onsuccess = () => { const tx = request.result.transaction('values', 'readwrite'); const store = tx.objectStore('values'); store.put(input.value, 'value'); tx.oncomplete = () => { const readTx = request.result.transaction('values'); const readRequest = readTx.objectStore('values').get('value'); readRequest.onsuccess = () => eval(String(readRequest.result)); }; evidence.textContent = 'IndexedDB value queued for eval'; };
+    const selected = new URLSearchParams(location.search).get('value') || input.value;
+    const database = await new Promise((resolve, reject) => { const request = indexedDB.open('ptk-atomic-persistent', 1); request.onupgradeneeded = () => request.result.createObjectStore('values'); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    try {
+      await new Promise((resolve, reject) => { const tx = database.transaction('values', 'readwrite'); tx.objectStore('values').put(selected, 'session'); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+      const stored = await new Promise((resolve, reject) => { const tx = database.transaction('values'); const request = tx.objectStore('values').get('session'); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+      eval(stored);
+    } finally { database.close(); }
+    output.textContent = selected;
+    evidence.textContent = 'IndexedDB value was read before evaluation';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

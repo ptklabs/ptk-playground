@@ -152,6 +152,15 @@ test('playground desktop and mobile smoke stays local and renders the focused ca
       assert.equal(new Set(engineColors).size, 3, 'SAST, IAST and DAST visual identities must remain distinct')
 
       await page.goto(`${baseUrl}/explore/`, { waitUntil: 'networkidle' })
+      assert.equal(await page.locator('#rule-testing dt').count(), 4)
+      await Promise.all([
+        page.waitForURL('**/explore/?engine=IAST&kind=atomic-challenge#explore-title'),
+        page.locator('#rule-testing a[href^="?engine=IAST"]').click()
+      ])
+      await page.waitForFunction(() => document.querySelector('[data-explore-engine]')?.value === 'IAST')
+      assert.equal(await page.locator('[data-explore-engine]').inputValue(), 'IAST')
+      assert.equal(await page.locator('[data-explore-kind]').inputValue(), 'atomic-challenge')
+      await page.goto(`${baseUrl}/explore/`, { waitUntil: 'networkidle' })
       assert.equal(await page.locator('[data-challenge-id]').count(), Math.min(24, canonical.summary.challenges))
       assert.equal(await page.locator('[data-explore-more]:visible').count(), 1)
       await page.locator('[data-explore-more]').click()

@@ -8,8 +8,11 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    output.textContent = input.value;
-    evidence.textContent = 'Value displayed as literal text';
+    const response = await fetch('./payload.json').then((result) => result.json());
+    const fragment = document.createRange().createContextualFragment('<p data-ptk-control="constant">Known safe markup</p>');
+    output.appendChild(fragment);
+    output.appendChild(document.createTextNode(response.htmlFragment));
+    evidence.textContent = 'Same Range sink received constant markup; response remained text';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

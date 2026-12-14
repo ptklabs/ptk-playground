@@ -8,20 +8,15 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    const sender = new BroadcastChannel('ptk-atomic');
-    const receiver = new BroadcastChannel('ptk-atomic');
+    const selected = new URLSearchParams(location.search).get('secret') || input.value;
+    const sender = new BroadcastChannel('ptk-atomic-outbound');
+    const receiver = new BroadcastChannel('ptk-atomic-outbound');
     try {
-      const received = new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Broadcast response timed out')), 2000);
-        receiver.onmessage = (event) => { clearTimeout(timer); output.innerHTML = String(event.data); resolve(); };
-      });
-      sender.postMessage(input.value);
-      await received;
-      evidence.textContent = 'Broadcast value received and rendered';
-    } finally {
-      sender.close();
-      receiver.close();
-    }
+      const delivered = new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error('Broadcast receiver timed out')), 3000); receiver.onmessage = event => { clearTimeout(timer); resolve(event.data); }; });
+      sender.postMessage(selected);
+      output.textContent = String(await delivered);
+      evidence.textContent = 'The selected value reached a separate BroadcastChannel receiver';
+    } finally { sender.close(); receiver.close(); }
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

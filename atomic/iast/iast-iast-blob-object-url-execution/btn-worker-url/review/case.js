@@ -2,7 +2,7 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "postMessage('PTK runtime evidence')"
+input.value = new URLSearchParams(location.search).get("value") || "postMessage('PTK runtime evidence')"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'

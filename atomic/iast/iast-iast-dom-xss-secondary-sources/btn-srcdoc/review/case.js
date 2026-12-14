@@ -2,16 +2,16 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "<strong data-ptk-evidence=\"runtime\">PTK runtime evidence</strong>"
+input.value = "<img data-ptk-evidence=\"runtime\" src=\"data:image/png,invalid\" onerror=\"parent.document.querySelector('#output').dataset.ptkExecuted='true'\">"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
     localStorage.setItem('ptkAtomicSecondaryHtml', input.value);
-    const secondaryValue = localStorage.getItem('ptkAtomicSecondaryHtml');
-    document.querySelector('#preview').srcdoc = secondaryValue;
-    evidence.textContent = 'localStorage value reached iframe.srcdoc';
+    const stored = localStorage.getItem('ptkAtomicSecondaryHtml');
+    document.querySelector('#preview').srcdoc = stored;
+    evidence.textContent = 'Value reached iframe.srcdoc';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

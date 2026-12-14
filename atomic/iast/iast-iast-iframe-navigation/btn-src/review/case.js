@@ -2,14 +2,17 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = new URLSearchParams(location.search).get('value') || "ptk-runtime-evidence"
+input.value = new URLSearchParams(location.search).get("value") || "ptk-runtime-evidence"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    document.querySelector('#preview').src = new URL(location.pathname + '?ptk=' + encodeURIComponent(input.value), location.href).href;
-    evidence.textContent = 'Value reached iframe.src';
+    const selected = new URLSearchParams(location.search).get('destination') || input.value;
+    const frame = document.querySelector('#preview');
+    frame.src = selected;
+    output.textContent = selected;
+    evidence.textContent = 'Selected destination reached the frame navigation setter';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

@@ -2,14 +2,20 @@ const input = document.querySelector('#case-input')
 const output = document.querySelector('#output')
 const evidence = document.querySelector('#evidence')
 
-input.value = "document.querySelector('#output').textContent='PTK runtime evidence'"
+input.value = new URLSearchParams(location.search).get("value") || "document.querySelector('#output').textContent='PTK runtime evidence'"
 
 document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    document.querySelector('#case-form').action = new URL('#' + encodeURIComponent(input.value), location.href).href;
-    evidence.textContent = 'Value reached form.action';
+    const selected = new URLSearchParams(location.search).get('value') || input.value;
+    const form = document.querySelector('#case-form');
+    form.method = 'post';
+    const target = selected.startsWith('data:') ? selected : 'javascript:' + selected;
+    form.action = target;
+    output.textContent = selected;
+    form.submit();
+    evidence.textContent = 'Query-selected executable form target was activated';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

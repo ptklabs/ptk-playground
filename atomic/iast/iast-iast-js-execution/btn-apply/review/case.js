@@ -8,8 +8,8 @@ document.querySelector('#run-case').addEventListener('click', async () => {
   evidence.dataset.state = 'running'
   evidence.textContent = 'Running…'
   try {
-    new Function(input.value)();
-    evidence.textContent = 'Function constructor executed';
+    Function.apply(null, [input.value])();
+    evidence.textContent = 'Function.apply executed';
     evidence.dataset.state = 'complete'
   } catch (error) {
     evidence.dataset.state = 'boundary'

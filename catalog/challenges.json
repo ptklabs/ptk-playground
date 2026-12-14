@@ -3,20 +3,20 @@
   "version": 1,
   "migrationStatus": "full-corpus-fixtures-complete",
   "summary": {
-    "challenges": 439,
-    "atomic": 317,
+    "challenges": 443,
+    "atomic": 321,
     "atomicObservations": 44,
     "advancedLabs": 78,
     "legacyCatalogueCases": 78,
-    "sourceLedgerFiles": 1471,
+    "sourceLedgerFiles": 1530,
     "authoredSourceFiles": 339,
     "generatedAtomicSast": 126,
-    "generatedAtomicIast": 149,
+    "generatedAtomicIast": 153,
     "dastRuntimeTargets": 54,
-    "dastRuntimeRoutes": 325,
+    "dastRuntimeRoutes": 326,
     "scaPackages": 2,
     "scaScenarios": 5,
-    "classifiedScenarioMarkers": 1639,
+    "classifiedScenarioMarkers": 1680,
     "retainedAggregateAssertions": 0,
     "pendingScenarioReview": 0
   },
@@ -2200,6 +2200,48 @@
       "familyId": "family.iast-inbound-channel-trust"
     },
     {
+      "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window",
+      "kind": "atomic-challenge",
+      "title": "BroadcastChannel → window.open",
+      "summary": "A single historical browser-runtime assertion isolated with deterministic input, action, visible evidence and a separate repaired control.",
+      "category": "IAST Inbound Channel Trust",
+      "engines": [
+        "IAST"
+      ],
+      "availability": "available",
+      "migrationStatus": "implemented",
+      "suitability": {
+        "manual": true,
+        "automation": true
+      },
+      "targets": {
+        "review": {
+          "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window.review",
+          "title": "BroadcastChannel → window.open review target",
+          "route": "./atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/review/",
+          "visibleBehavior": "The focused action carries the prepared browser value across one declared runtime boundary."
+        },
+        "repaired": {
+          "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window.repaired",
+          "title": "BroadcastChannel → window.open repaired control",
+          "route": "./atomic/iast/iast-iast-inbound-channel-trust/btn-broadcast-window/fixed/",
+          "visibleBehavior": "The same browser input and action are preserved without crossing the unsafe runtime boundary."
+        }
+      },
+      "provenance": {
+        "legacyCaseIds": [],
+        "sourceIds": [
+          "file.iast-iast-inbound-channel-trust-advanced-4162a51692"
+        ],
+        "sourceScenarioIds": [
+          "source.iast-iast-inbound-channel-trust-b7cdfebd0b.btn-broadcast-window"
+        ],
+        "compatibilityRoute": "/iast/iast_inbound_channel_trust.advanced.html#btn-broadcast-window"
+      },
+      "hosting": "static",
+      "familyId": "family.iast-inbound-channel-trust"
+    },
+    {
       "id": "iast.atomic.iast-iast-web-messaging-channels.btn-broadcast",
       "kind": "atomic-challenge",
       "title": "BroadcastChannel.postMessage",
@@ -3161,6 +3203,48 @@
           "source.iast-iast-blob-object-url-execution-28a6183370.btn-script-url"
         ],
         "compatibilityRoute": "/iast/iast_blob_object_url_execution.advanced.html#btn-script-url"
+      },
+      "hosting": "static",
+      "familyId": "family.iast-blob-and-object-url-execution"
+    },
+    {
+      "id": "iast.atomic.iast-iast-blob-object-url-execution.btn-window-url",
+      "kind": "atomic-challenge",
+      "title": "Create object URL and open a window",
+      "summary": "A single historical browser-runtime assertion isolated with deterministic input, action, visible evidence and a separate repaired control.",
+      "category": "IAST Blob and Object URL Execution",
+      "engines": [
+        "IAST"
+      ],
+      "availability": "available",
+      "migrationStatus": "implemented",
+      "suitability": {
+        "manual": true,
+        "automation": true
+      },
+      "targets": {
+        "review": {
+          "id": "iast.atomic.iast-iast-blob-object-url-execution.btn-window-url.review",
+          "title": "Create object URL and open a window review target",
+          "route": "./atomic/iast/iast-iast-blob-object-url-execution/btn-window-url/review/",
+          "visibleBehavior": "The focused action carries the prepared browser value across one declared runtime boundary."
+        },
+        "repaired": {
+          "id": "iast.atomic.iast-iast-blob-object-url-execution.btn-window-url.repaired",
+          "title": "Create object URL and open a window repaired control",
+          "route": "./atomic/iast/iast-iast-blob-object-url-execution/btn-window-url/fixed/",
+          "visibleBehavior": "The same browser input and action are preserved without crossing the unsafe runtime boundary."
+        }
+      },
+      "provenance": {
+        "legacyCaseIds": [],
+        "sourceIds": [
+          "file.iast-iast-blob-object-url-execution-advanced-81a12c181e"
+        ],
+        "sourceScenarioIds": [
+          "source.iast-iast-blob-object-url-execution-28a6183370.btn-window-url"
+        ],
+        "compatibilityRoute": "/iast/iast_blob_object_url_execution.advanced.html#btn-window-url"
       },
       "hosting": "static",
       "familyId": "family.iast-blob-and-object-url-execution"
@@ -9932,6 +10016,48 @@
       "familyId": "family.iast-web-messaging-channels-module"
     },
     {
+      "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction",
+      "kind": "atomic-challenge",
+      "title": "MessagePort → button.formAction",
+      "summary": "A single historical browser-runtime assertion isolated with deterministic input, action, visible evidence and a separate repaired control.",
+      "category": "IAST Inbound Channel Trust",
+      "engines": [
+        "IAST"
+      ],
+      "availability": "available",
+      "migrationStatus": "implemented",
+      "suitability": {
+        "manual": true,
+        "automation": true
+      },
+      "targets": {
+        "review": {
+          "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction.review",
+          "title": "MessagePort → button.formAction review target",
+          "route": "./atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/review/",
+          "visibleBehavior": "The focused action carries the prepared browser value across one declared runtime boundary."
+        },
+        "repaired": {
+          "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction.repaired",
+          "title": "MessagePort → button.formAction repaired control",
+          "route": "./atomic/iast/iast-iast-inbound-channel-trust/btn-port-formaction/fixed/",
+          "visibleBehavior": "The same browser input and action are preserved without crossing the unsafe runtime boundary."
+        }
+      },
+      "provenance": {
+        "legacyCaseIds": [],
+        "sourceIds": [
+          "file.iast-iast-inbound-channel-trust-advanced-4162a51692"
+        ],
+        "sourceScenarioIds": [
+          "source.iast-iast-inbound-channel-trust-b7cdfebd0b.btn-port-formaction"
+        ],
+        "compatibilityRoute": "/iast/iast_inbound_channel_trust.advanced.html#btn-port-formaction"
+      },
+      "hosting": "static",
+      "familyId": "family.iast-inbound-channel-trust"
+    },
+    {
       "id": "iast.atomic.iast-iast-inbound-channel-trust.btn-port-eval",
       "kind": "atomic-challenge",
       "title": "MessagePort → eval",
@@ -10518,6 +10644,48 @@
       },
       "hosting": "static",
       "familyId": "family.iast-dom-xss-secondary-sources"
+    },
+    {
+      "id": "iast.atomic.iast-iast-angularjs-expression-minimal.parse-expression",
+      "kind": "atomic-challenge",
+      "title": "Parse expression",
+      "summary": "A single historical browser-runtime assertion isolated with deterministic input, action, visible evidence and a separate repaired control.",
+      "category": "Form-controlled AngularJS expression",
+      "engines": [
+        "IAST"
+      ],
+      "availability": "available",
+      "migrationStatus": "implemented",
+      "suitability": {
+        "manual": true,
+        "automation": true
+      },
+      "targets": {
+        "review": {
+          "id": "iast.atomic.iast-iast-angularjs-expression-minimal.parse-expression.review",
+          "title": "Parse expression review target",
+          "route": "./atomic/iast/iast-iast-angularjs-expression-minimal/parse-expression/review/",
+          "visibleBehavior": "The focused action carries the prepared browser value across one declared runtime boundary."
+        },
+        "repaired": {
+          "id": "iast.atomic.iast-iast-angularjs-expression-minimal.parse-expression.repaired",
+          "title": "Parse expression repaired control",
+          "route": "./atomic/iast/iast-iast-angularjs-expression-minimal/parse-expression/fixed/",
+          "visibleBehavior": "The same browser input and action are preserved without crossing the unsafe runtime boundary."
+        }
+      },
+      "provenance": {
+        "legacyCaseIds": [],
+        "sourceIds": [
+          "file.iast-iast-angularjs-expression-minimal-b3c01f1f7f"
+        ],
+        "sourceScenarioIds": [
+          "source.iast-iast-angularjs-expression-minimal-b3c01f1f7f.parse-expression"
+        ],
+        "compatibilityRoute": "/iast/iast_angularjs_expression_minimal.html#parse-expression"
+      },
+      "hosting": "static",
+      "familyId": "family.form-controlled-angularjs-expression"
     },
     {
       "id": "dast.route.passive-cases-headers-powered-by-html-cbf717ea",
@@ -13915,7 +14083,7 @@
         ],
         "compatibilityRoute": "/iast/iast_client_http_exfiltration.advanced.html#btn-xhr"
       },
-      "hosting": "static",
+      "hosting": "local-server",
       "familyId": "family.iast-client-http-exfiltration-module"
     },
     {
@@ -16313,10 +16481,11 @@
         "sourceIds": [
           "file.iast-iast-blob-object-url-execution-advanced-81a12c181e"
         ],
-        "scenarioCandidates": 3,
+        "scenarioCandidates": 4,
         "derivedChallengeIds": [
           "iast.atomic.iast-iast-blob-object-url-execution.btn-iframe-url",
           "iast.atomic.iast-iast-blob-object-url-execution.btn-script-url",
+          "iast.atomic.iast-iast-blob-object-url-execution.btn-window-url",
           "iast.atomic.iast-iast-blob-object-url-execution.btn-worker-url"
         ]
       },
@@ -17811,10 +17980,12 @@
         "sourceIds": [
           "file.iast-iast-inbound-channel-trust-advanced-4162a51692"
         ],
-        "scenarioCandidates": 5,
+        "scenarioCandidates": 7,
         "derivedChallengeIds": [
           "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-innerhtml",
+          "iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window",
           "iast.atomic.iast-iast-inbound-channel-trust.btn-port-eval",
+          "iast.atomic.iast-iast-inbound-channel-trust.btn-port-formaction",
           "iast.atomic.iast-iast-inbound-channel-trust.btn-worker-action",
           "iast.atomic.iast-iast-inbound-channel-trust.submit-btn"
         ]
