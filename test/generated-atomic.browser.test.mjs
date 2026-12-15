@@ -76,6 +76,10 @@ const locationNavigationCases = new Set(['btn-assign', 'btn-href', 'btn-replace'
   .map(anchor => `iast.atomic.iast-iast-dom-url-navigation.${anchor}`))
 const locationSelectedRoute = 'ptk-selected-location-route'
 const windowOpenCaseId = 'iast.atomic.iast-iast-open-redirect.btn-open'
+const popupMarkerCases = new Set([
+  'iast.atomic.iast-iast-blob-object-url-execution.btn-window-url',
+  'iast.atomic.iast-iast-inbound-channel-trust.btn-broadcast-window'
+])
 const javascriptHrefCaseId = 'iast.atomic.iast-iast-runtime.button-3-javascript-url'
 const javascriptHrefCode = "void(document.querySelector('#output').dataset.ptkExecuted='true')"
 const formJavascriptCases = new Set(['btn-js-action', 'btn-js-formaction']
@@ -123,7 +127,7 @@ test('every focused review/control pair has explicit browser outcomes on the act
       const identity = engine + ':' + challenge.id + ':' + variant
       const context = await browser.newContext()
       if (challenge.id === clipboardCaseId) await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseUrl })
-      const page = await context.newPage(), errors = [], outside = [], consoleMessages = [], requests = [], openedUrls = [], openedPages = []
+      const page = await context.newPage(), errors = [], outside = [], consoleMessages = [], requests = [], openedPages = []
       page.setDefaultTimeout(6000)
       page.on('pageerror', error => errors.push(error.message))
       page.on('console', message => consoleMessages.push({ type: message.type(), text: message.text() }))
@@ -135,7 +139,7 @@ test('every focused review/control pair has explicit browser outcomes on the act
         return route.continue()
       })
       await context.routeWebSocket('**/*', socket => { const url = new URL(socket.url()); if (url.origin !== baseUrl.replace(/^http/, 'ws')) { outside.push(url.origin); socket.close({ code:1008, reason:'Outside local fixture scope' }); return; } socket.connectToServer(); });
-      context.on('page', async child => { if (child !== page) { child.on('pageerror', error => errors.push(error.message)); if (challenge.id === windowOpenCaseId) openedPages.push(child); await child.waitForLoadState('domcontentloaded', { timeout: 1500 }).catch(() => {}); openedUrls.push(child.url()); if (challenge.id !== windowOpenCaseId) await child.close().catch(() => {}) } })
+      context.on('page', async child => { if (child !== page) { child.on('pageerror', error => errors.push(error.message)); if (challenge.id === windowOpenCaseId) openedPages.push(child); await child.waitForLoadState('domcontentloaded', { timeout: 1500 }).catch(() => {}); if (challenge.id !== windowOpenCaseId && !popupMarkerCases.has(challenge.id)) await child.close().catch(() => {}) } })
       try {
         const targetUrl = new URL(route, baseUrl + '/')
         const domXssPayload = challenge.id.endsWith('.inlineevent')
@@ -611,9 +615,10 @@ test('every focused review/control pair has explicit browser outcomes on the act
             rows.push({ id: challenge.id + '.data-variant', engine, variant, state: 'complete', message: 'Exact child Location setter and data URL execution boundary verified' })
           }
           if (challenge.id === windowOpenCaseId) {
-            for (let i = 0; openedUrls.length === 0 && i < 100; i++) await pause(50)
-            assert.equal(openedUrls.length, 1, identity + ': one popup was opened')
-            assert.equal(new URL(openedUrls[0]).hash, variant === 'review' ? `#selected=${locationSelectedRoute}` : '#safe-route', identity + ': exact popup client route')
+            for (let i = 0; openedPages.length === 0 && i < 100; i++) await pause(50)
+            assert.equal(openedPages.length, 1, identity + ': one popup was opened')
+            await openedPages[0].waitForURL(url => Boolean(url.hash), { timeout: 6000 })
+            assert.equal(new URL(openedPages[0].url()).hash, variant === 'review' ? `#selected=${locationSelectedRoute}` : '#safe-route', identity + ': exact popup client route')
             assert.equal(await page.locator('#output').textContent(), locationSelectedRoute, identity + ': selected query field was read')
             const schemeUrl = "javascript:void(opener.document.querySelector('#output').dataset.ptkExecuted='true')"
             const schemeCase = new URL(route, baseUrl + '/')
